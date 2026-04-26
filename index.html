@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script>
+window.onerror=function(){return true;};
+window.addEventListener('unhandledrejection',function(e){e.preventDefault();});
+window.addEventListener('error',function(e){e.stopImmediatePropagation();e.preventDefault();return true;},{capture:true});
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Santa Colomba · Karitel · RDM</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4ade80">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Demanda SC">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Arial,sans-serif;background:#f0f2f5;color:#222;min-height:100vh;font-size:14px}
+
+/* HEADER */
+.header{background:#185FA5;color:#fff;padding:8px 12px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.header-left{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.header-logo{font-size:15px;font-weight:700;white-space:nowrap}
+.header-sub{font-size:10px;opacity:.75;white-space:nowrap}
+.header-right{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.hbtn{font-size:12px;padding:8px 12px;border-radius:7px;border:1px solid rgba(255,255,255,.3);
+  cursor:pointer;font-weight:700;background:rgba(255,255,255,.15);color:#fff;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:38px}
+.hbtn:active{background:rgba(255,255,255,.3)}
+.hbtn-red{background:rgba(210,40,40,.8);border-color:rgba(210,40,40,.9)}
+.hbtn-red:active{background:rgba(210,40,40,1)}
+.clock{font-family:monospace;font-size:12px;opacity:.8;background:rgba(0,0,0,.2);padding:3px 8px;border-radius:4px}
+
+/* LAYOUT */
+.main{display:grid;grid-template-columns:260px 1fr;height:calc(100vh - 42px)}
+
+/* SIDEBAR */
+.sidebar{background:#fff;border-right:1px solid #ddd;overflow-y:auto;display:flex;flex-direction:column}
+.stabs{display:flex;border-bottom:2px solid #e8e8e8;position:sticky;top:0;background:#fff;z-index:10}
+.stab{flex:1;padding:10px 4px;font-size:11px;font-weight:700;text-align:center;cursor:pointer;
+  color:#999;border:none;background:none;border-bottom:3px solid transparent;margin-bottom:-2px;
+  transition:all .15s;text-transform:uppercase;letter-spacing:.03em;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.stab.active{color:#185FA5;border-bottom-color:#185FA5}
+.stab .dot{width:5px;height:5px;border-radius:50%;display:inline-block;margin-right:3px;vertical-align:middle}
+.ssec{padding:8px;display:none}
+.ssec.active{display:block}
+.slabel{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aaa;margin:8px 0 4px 2px}
+.slabel:first-child{margin-top:2px}
+.slabel.blue{color:#185FA5}
+
+/* PIVOT GRID */
+.pv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:2px}
+.pv{font-size:11px;padding:6px 2px;border:1px solid #d5d5d5;border-radius:5px;cursor:pointer;
+  text-align:center;background:#f5f5f5;color:#555;user-select:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:42px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .1s}
+.pv:active{transform:scale(.94);background:#dce8f8}
+.pv.on{background:#185FA5;color:#fff;border-color:#185FA5}
+.pv.on .ps{color:#b5d4f4}
+.ps{font-size:8px;display:block;margin-top:1px;opacity:.85}
+.pp{font-size:7px;display:block;color:#06b6d4;margin-top:1px;font-weight:700}
+.pv.on .pp{color:#b5d4f4}
+
+/* PUMP CARD */
+.sc{background:#f8f9fa;border:1px solid #e5e5e5;border-radius:6px;padding:8px 10px;margin-bottom:4px}
+.sh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
+.sn{font-size:11px;font-weight:700;color:#111}
+.si{font-size:9px;color:#888;text-align:right;line-height:1.5}
+.si b{color:#185FA5}
+.bc{display:flex;align-items:center;gap:7px}
+.bc label{font-size:10px;color:#666;min-width:60px}
+.bc input[type=range]{flex:1;accent-color:#185FA5;height:4px;cursor:pointer}
+.bval{font-size:10px;font-weight:700;color:#111;min-width:100px}
+.bflow{font-size:10px;color:#185FA5;text-align:right;margin-top:2px;font-weight:600}
+
+/* BALANÇO */
+.balanco{background:#EBF3FB;border:1px solid #C5DCF5;border-radius:6px;padding:8px 10px;margin-top:6px}
+.balanco-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#185FA5;margin-bottom:4px}
+.bal-row{display:flex;justify-content:space-between;font-size:10px;color:#555;margin-bottom:2px}
+.bal-saldo{display:flex;justify-content:space-between;font-size:11px;font-weight:700;border-top:1px solid #C5DCF5;padding-top:4px;margin-top:2px}
+
+/* CONTENT */
+.content{overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#f0f2f5}
+
+/* ALERTAS */
+.alert-base{border-radius:7px;padding:8px 12px;font-size:11px;font-weight:600;display:none;align-items:center;gap:8px}
+.alert-base.show{display:flex}
+.alert-over{background:#fde8e8;border:1px solid #f5a0a0;color:#b91c1c}
+.alert-gap{background:#fff8e1;border:1px solid #f5c842;color:#92400e}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.blink{animation:blink 1.5s infinite}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:10px 12px;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi-blue::after{background:#185FA5}.kpi-purple::after{background:#8b5cf6}
+.kpi-green::after{background:#27ae60}.kpi-amber::after{background:#f59e0b}
+.kpi-label{font-size:9px;color:#999;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.kpi-val{font-size:18px;font-weight:700;color:#111;margin-bottom:2px}
+.kpi-sub{font-size:9px;color:#999}
+.kpi-badge{position:absolute;right:10px;top:10px;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700;font-family:monospace}
+.badge-ok{background:#d1fae5;color:#065f46}
+.badge-warn{background:#fef3c7;color:#92400e}
+.badge-danger{background:#fee2e2;color:#991b1b}
+
+/* GAUGE */
+.gauges-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gauge{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:10px 12px;transition:border-color .2s}
+.gauge.warn{border-color:#f59e0b}
+.gauge.danger{border-color:#ef4444}
+.gauge-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px}
+.gauge-name{font-size:13px;font-weight:700}
+.gauge-lim{font-size:8px;color:#999;margin-top:2px}
+.gauge-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;font-family:monospace}
+.gauge-ok .gauge-badge{background:#d1fae5;color:#065f46}
+.gauge-warn .gauge-badge{background:#fef3c7;color:#92400e}
+.gauge-danger .gauge-badge{background:#fee2e2;color:#991b1b}
+.gauge-bar-bg{background:#eee;border-radius:4px;height:7px;overflow:hidden;margin-bottom:6px}
+.gauge-bar-fill{height:7px;border-radius:4px;transition:width .2s}
+.gauge-ok .gauge-bar-fill{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.gauge-warn .gauge-bar-fill{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.gauge-danger .gauge-bar-fill{background:linear-gradient(90deg,#dc2626,#f87171)}
+.gauge-meta{display:flex;gap:8px;font-size:9px;color:#999;flex-wrap:wrap}
+.gauge-meta span{display:flex;align-items:center;gap:3px}
+.gauge-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.gauge-flow{margin-top:5px;padding-top:5px;border-top:1px solid #f0f0f0;display:flex;gap:10px;font-size:9px;color:#999}
+.gauge-flow b{color:#185FA5;font-family:monospace;font-size:10px}
+
+/* WATER KPIs */
+.water-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wkpi{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:10px 12px;border-top:3px solid #06b6d4}
+.wkpi-label{font-size:9px;color:#999;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.wkpi-val{font-size:17px;font-weight:700;color:#06b6d4;margin-bottom:2px}
+.wkpi-sub{font-size:9px;color:#999}
+
+/* CHARTS */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chart-card{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:12px}
+.chart-title{font-size:11px;font-weight:700;color:#333;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.chart-legend{display:flex;gap:8px}
+.leg{display:flex;align-items:center;gap:3px;font-size:9px;color:#777}
+.ld{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.chart-wrap{position:relative;height:180px}
+
+/* CENÁRIOS */
+.scenarios-card{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:12px}
+.sc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sc-title{font-size:11px;font-weight:700;color:#333}
+.sc-btn{font-size:11px;padding:6px 10px;border-radius:5px;border:none;cursor:pointer;font-weight:600;touch-action:manipulation}
+.sc-save{background:#185FA5;color:#fff}
+.sc-list{display:flex;flex-direction:column;gap:5px;max-height:160px;overflow-y:auto}
+.sc-item{display:flex;align-items:center;gap:7px;background:#f8f9fa;border:1px solid #e5e5e5;border-radius:6px;padding:7px 10px;cursor:pointer;touch-action:manipulation}
+.sc-item:active{background:#dce8f8}
+.sc-item-name{font-size:11px;font-weight:600;color:#111;flex:1}
+.sc-item-meta{font-size:9px;color:#999}
+.sc-item-del{background:none;border:none;color:#ccc;cursor:pointer;font-size:14px;padding:2px 5px;touch-action:manipulation}
+.sc-empty{font-size:11px;color:#bbb;text-align:center;padding:14px 0;font-style:italic}
+.sc-name-row{display:flex;gap:6px;margin-bottom:6px}
+.sc-name-input{flex:1;border:1px solid #ddd;border-radius:5px;padding:6px 9px;font-size:12px;font-family:Arial}
+.sc-name-input:focus{outline:none;border-color:#185FA5}
+
+/* RESUMO */
+.resumo-card{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:12px}
+.resumo-title{font-size:11px;font-weight:700;color:#333;margin-bottom:8px}
+.res-row{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}
+.res-tag{font-family:monospace;font-size:9px;padding:2px 6px;border-radius:3px;white-space:nowrap;font-weight:700}
+.tag-km1{background:#dbeafe;color:#1d4ed8}.tag-km2{background:#ede9fe;color:#6d28d9}.tag-rdm{background:#d1fae5;color:#065f46}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chip{font-size:10px;font-family:monospace;padding:2px 5px;border-radius:3px;background:#f0f0f0;border:1px solid #ddd;cursor:pointer;color:#555;touch-action:manipulation}
+.chip:active{background:#dce8f8}
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{grid-template-columns:1fr;height:auto}
+  .sidebar{max-height:52vh;overflow-y:auto}
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .gauges-row{grid-template-columns:1fr}
+  .water-row{grid-template-columns:repeat(2,1fr)}
+  .charts-row{grid-template-columns:1fr}
+  .content{padding:10px;gap:8px}
+}
+@media(max-width:480px){
+  .header-sub{display:none}
+  .clock{display:none}
+  .hbtn{font-size:12px;padding:8px 10px}
+  .kpi-val{font-size:16px}
+  .water-row{grid-template-columns:1fr}
+  .gauges-row{grid-template-columns:1fr}
+  .gauge-flow{flex-wrap:wrap}
+}
+
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:#ccc;border-radius:2px}
+</style>
+</head>
+<body>
+
+TYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Santa Colomba · Karitel · RDM</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Arial,sans-serif;background:#f0f2f5;color:#222;min-height:100vh;font-size:14px}
+
+/* HEADER */
+.header{background:#185FA5;color:#fff;padding:8px 12px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.header-left{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.header-logo{font-size:15px;font-weight:700;white-space:nowrap}
+.header-sub{font-size:10px;opacity:.75;white-space:nowrap}
+.header-right{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.hbtn{font-size:12px;padding:8px 12px;border-radius:7px;border:1px solid rgba(255,255,255,.3);
+  cursor:pointer;font-weight:700;background:rgba(255,255,255,.15);color:#fff;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:38px}
+.hbtn:active{background:rgba(255,255,255,.3)}
+.hbtn-red{background:rgba(210,40,40,.8);border-color:rgba(210,40,40,.9)}
+.hbtn-red:active{background:rgba(210,40,40,1)}
+.clock{font-family:monospace;font-size:12px;opacity:.8;background:rgba(0,0,0,.2);padding:3px 8px;border-radius:4px}
+
+/* LAYOUT */
+.main{display:grid;grid-template-columns:260px 1fr;height:calc(100vh - 42px)}
+
+/* SIDEBAR */
+.sidebar{background:#fff;border-right:1px solid #ddd;overflow-y:auto;display:flex;flex-direction:column}
+.stabs{display:flex;border-bottom:2px solid #e8e8e8;position:sticky;top:0;background:#fff;z-index:10}
+.stab{flex:1;padding:10px 4px;font-size:11px;font-weight:700;text-align:center;cursor:pointer;
+  color:#999;border:none;background:none;border-bottom:3px solid transparent;margin-bottom:-2px;
+  transition:all .15s;text-transform:uppercase;letter-spacing:.03em;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.stab.active{color:#185FA5;border-bottom-color:#185FA5}
+.stab .dot{width:5px;height:5px;border-radius:50%;display:inline-block;margin-right:3px;vertical-align:middle}
+.ssec{padding:8px;display:none}
+.ssec.active{display:block}
+.slabel{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aaa;margin:8px 0 4px 2px}
+.slabel:first-child{margin-top:2px}
+.slabel.blue{color:#185FA5}
+
+/* PIVOT GRID */
+.pv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:2px}
+.pv{font-size:11px;padding:6px 2px;border:1px solid #d5d5d5;border-radius:5px;cursor:pointer;
+  text-align:center;background:#f5f5f5;color:#555;user-select:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:42px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .1s}
+.pv:active{transform:scale(.94);background:#dce8f8}
+.pv.on{background:#185FA5;color:#fff;border-color:#185FA5}
+.pv.on .ps{color:#b5d4f4}
+.ps{font-size:8px;display:block;margin-top:1px;opacity:.85}
+.pp{font-size:7px;display:block;color:#06b6d4;margin-top:1px;font-weight:700}
+.pv.on .pp{color:#b5d4f4}
+
+/* PUMP CARD */
+.sc{background:#f8f9fa;border:1px solid #e5e5e5;border-radius:6px;padding:8px 10px;margin-bottom:4px}
+.sh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
+.sn{font-size:11px;font-weight:700;color:#111}
+.si{font-size:9px;color:#888;text-align:right;line-height:1.5}
+.si b{color:#185FA5}
+.bc{display:flex;align-items:center;gap:7px}
+.bc label{font-size:10px;color:#666;min-width:60px}
+.bc input[type=range]{flex:1;accent-color:#185FA5;height:4px;cursor:pointer}
+.bval{font-size:10px;font-weight:700;color:#111;min-width:100px}
+.bflow{font-size:10px;color:#185FA5;text-align:right;margin-top:2px;font-weight:600}
+
+/* BALANÇO */
+.balanco{background:#EBF3FB;border:1px solid #C5DCF5;border-radius:6px;padding:8px 10px;margin-top:6px}
+.balanco-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#185FA5;margin-bottom:4px}
+.bal-row{display:flex;justify-content:space-between;font-size:10px;color:#555;margin-bottom:2px}
+.bal-saldo{display:flex;justify-content:space-between;font-size:11px;font-weight:700;border-top:1px solid #C5DCF5;padding-top:4px;margin-top:2px}
+
+/* CONTENT */
+.content{overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#f0f2f5}
+
+/* ALERTAS */
+.alert-base{border-radius:7px;padding:8px 12px;font-size:11px;font-weight:600;display:none;align-items:center;gap:8px}
+.alert-base.show{display:flex}
+.alert-over{background:#fde8e8;border:1px solid #f5a0a0;color:#b91c1c}
+.alert-gap{background:#fff8e1;border:1px solid #f5c842;color:#92400e}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.blink{animation:blink 1.5s infinite}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:10px 12px;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi-blue::after{background:#185FA5}.kpi-purple::after{background:#8b5cf6}
+.kpi-green::after{background:#27ae60}.kpi-amber::after{background:#f59e0b}
+.kpi-label{font-size:9px;color:#999;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.kpi-val{font-size:18px;font-weight:700;color:#111;margin-bottom:2px}
+.kpi-sub{font-size:9px;color:#999}
+.kpi-badge{position:absolute;right:10px;top:10px;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700;font-family:monospace}
+.badge-ok{background:#d1fae5;color:#065f46}
+.badge-warn{background:#fef3c7;color:#92400e}
+.badge-danger{background:#fee2e2;color:#991b1b}
+
+/* GAUGE */
+.gauges-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gauge{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:10px 12px;transition:border-color .2s}
+.gauge.warn{border-color:#f59e0b}
+.gauge.danger{border-color:#ef4444}
+.gauge-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px}
+.gauge-name{font-size:13px;font-weight:700}
+.gauge-lim{font-size:8px;color:#999;margin-top:2px}
+.gauge-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;font-family:monospace}
+.gauge-ok .gauge-badge{background:#d1fae5;color:#065f46}
+.gauge-warn .gauge-badge{background:#fef3c7;color:#92400e}
+.gauge-danger .gauge-badge{background:#fee2e2;color:#991b1b}
+.gauge-bar-bg{background:#eee;border-radius:4px;height:7px;overflow:hidden;margin-bottom:6px}
+.gauge-bar-fill{height:7px;border-radius:4px;transition:width .2s}
+.gauge-ok .gauge-bar-fill{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.gauge-warn .gauge-bar-fill{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.gauge-danger .gauge-bar-fill{background:linear-gradient(90deg,#dc2626,#f87171)}
+.gauge-meta{display:flex;gap:8px;font-size:9px;color:#999;flex-wrap:wrap}
+.gauge-meta span{display:flex;align-items:center;gap:3px}
+.gauge-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.gauge-flow{margin-top:5px;padding-top:5px;border-top:1px solid #f0f0f0;display:flex;gap:10px;font-size:9px;color:#999}
+.gauge-flow b{color:#185FA5;font-family:monospace;font-size:10px}
+
+/* WATER KPIs */
+.water-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wkpi{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:10px 12px;border-top:3px solid #06b6d4}
+.wkpi-label{font-size:9px;color:#999;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.wkpi-val{font-size:17px;font-weight:700;color:#06b6d4;margin-bottom:2px}
+.wkpi-sub{font-size:9px;color:#999}
+
+/* CHARTS */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chart-card{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:12px}
+.chart-title{font-size:11px;font-weight:700;color:#333;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.chart-legend{display:flex;gap:8px}
+.leg{display:flex;align-items:center;gap:3px;font-size:9px;color:#777}
+.ld{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.chart-wrap{position:relative;height:180px}
+
+/* CENÁRIOS */
+.scenarios-card{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:12px}
+.sc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sc-title{font-size:11px;font-weight:700;color:#333}
+.sc-btn{font-size:11px;padding:6px 10px;border-radius:5px;border:none;cursor:pointer;font-weight:600;touch-action:manipulation}
+.sc-save{background:#185FA5;color:#fff}
+.sc-list{display:flex;flex-direction:column;gap:5px;max-height:160px;overflow-y:auto}
+.sc-item{display:flex;align-items:center;gap:7px;background:#f8f9fa;border:1px solid #e5e5e5;border-radius:6px;padding:7px 10px;cursor:pointer;touch-action:manipulation}
+.sc-item:active{background:#dce8f8}
+.sc-item-name{font-size:11px;font-weight:600;color:#111;flex:1}
+.sc-item-meta{font-size:9px;color:#999}
+.sc-item-del{background:none;border:none;color:#ccc;cursor:pointer;font-size:14px;padding:2px 5px;touch-action:manipulation}
+.sc-empty{font-size:11px;color:#bbb;text-align:center;padding:14px 0;font-style:italic}
+.sc-name-row{display:flex;gap:6px;margin-bottom:6px}
+.sc-name-input{flex:1;border:1px solid #ddd;border-radius:5px;padding:6px 9px;font-size:12px;font-family:Arial}
+.sc-name-input:focus{outline:none;border-color:#185FA5}
+
+/* POPUP */
+.popup-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.1)}
+.popup-overlay.show{display:block}
+.popup{display:none;position:fixed;z-index:400;background:#fff;border:1px solid #ccc;
+  border-radius:10px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);min-width:220px;max-width:300px}
+.popup.show{display:block}
+.popup-title{font-size:13px;font-weight:700;color:#111;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.popup-close{cursor:pointer;color:#aaa;font-size:16px;padding:2px 6px;touch-action:manipulation}
+.popup-info{font-size:11px;color:#555;line-height:1.9}
+.popup-info b{color:#185FA5;font-family:monospace}
+.popup-btns{display:flex;gap:8px;margin-top:12px}
+.pbtn{flex:1;padding:11px;border-radius:8px;border:none;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pbtn-on{background:#185FA5;color:#fff}
+.pbtn-on:active{background:#1450a3}
+.pbtn-off{background:#eee;color:#666;border:1px solid #ccc}
+.pbtn-off:active{background:#ddd}
+
+/* RESUMO */
+.resumo-card{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:12px}
+.resumo-title{font-size:11px;font-weight:700;color:#333;margin-bottom:8px}
+.res-row{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}
+.res-tag{font-family:monospace;font-size:9px;padding:2px 6px;border-radius:3px;white-space:nowrap;font-weight:700}
+.tag-km1{background:#dbeafe;color:#1d4ed8}.tag-km2{background:#ede9fe;color:#6d28d9}.tag-rdm{background:#d1fae5;color:#065f46}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chip{font-size:10px;font-family:monospace;padding:2px 5px;border-radius:3px;background:#f0f0f0;border:1px solid #ddd;cursor:pointer;color:#555;touch-action:manipulation}
+.chip:active{background:#dce8f8}
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{grid-template-columns:1fr;height:auto}
+  .sidebar{max-height:52vh;overflow-y:auto}
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .gauges-row{grid-template-columns:1fr}
+  .water-row{grid-template-columns:repeat(2,1fr)}
+  .charts-row{grid-template-columns:1fr}
+  .content{padding:10px;gap:8px}
+}
+@media(max-width:480px){
+  .header-sub{display:none}
+  .clock{display:none}
+  .hbtn{font-size:12px;padding:8px 10px}
+  .kpi-val{font-size:16px}
+  .water-row{grid-template-columns:1fr}
+  .gauges-row{grid-template-columns:1fr}
+  .gauge-flow{flex-wrap:wrap}
+}
+
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:#ccc;border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <img src="data:image/jpeg;base64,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"
+      style="height:36px;width:auto;border-radius:8px;background:#fff;padding:3px 5px;flex-shrink:0"
+      alt="Santa Colomba">
+    <div>
+      <div class="header-logo">Demanda Certa</div>
+      <div class="header-sub">Santa Colomba · Karitel · RDM</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="clock" id="clock">--:--:--</div>
+    <button class="hbtn" onclick="toggleAll(true)">Ligar Tudo</button>
+    <button class="hbtn hbtn-red" onclick="toggleAll(false)">Desligar Tudo</button>
+  </div>
+</header>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="stabs">
+      <button class="stab active" onclick="showSec('km1',this)"><span class="dot" style="background:#185FA5"></span>KM1</button>
+      <button class="stab" onclick="showSec('km2',this)"><span class="dot" style="background:#8b5cf6"></span>KM2</button>
+      <button class="stab" onclick="showSec('rdm',this)"><span class="dot" style="background:#27ae60"></span>RDM</button>
+    </div>
+
+    <!-- KM1 -->
+    <div class="ssec active" id="sec-km1">
+      <div class="slabel">Módulo 01 — P1 a P34</div>
+      <div class="pv-grid" id="g-km1m1"></div>
+      <div class="slabel">Módulo 02 — P35–40, P45–49</div>
+      <div class="pv-grid" id="g-km1m2"></div>
+      <div class="slabel">Captação — entrada na Unificada 4/5</div>
+      <div id="st-km1-capt"></div>
+      <div class="slabel blue">Saída para pivôs — Unificada 4/5</div>
+      <div id="st-km1-out"></div>
+      <div class="balanco">
+        <div class="balanco-title">Balanço Unificada 4/5</div>
+        <div class="bal-row"><span>Entrada (captação)</span><span id="bal-capt">0 m³/h</span></div>
+        <div class="bal-row"><span>Saída (pivôs)</span><span style="color:#185FA5;font-weight:700" id="bal-out">0 m³/h</span></div>
+        <div class="bal-saldo"><span>Saldo</span><span id="bal-saldo">0 m³/h</span></div>
+      </div>
+    </div>
+
+    <!-- KM2 -->
+    <div class="ssec" id="sec-km2">
+      <div class="slabel">Módulo 02 — P41–43, P52, P73–74</div>
+      <div class="pv-grid" id="g-km2m2"></div>
+      <div class="slabel">Módulo 03 — P44 a P72</div>
+      <div class="pv-grid" id="g-km2m3"></div>
+      <div class="slabel">Captação — entrada na Elevatória G/K</div>
+      <div id="st-km2-capt"></div>
+      <div class="slabel blue">Saída para pivôs — Elevatória G/K</div>
+      <div id="st-km2-out"></div>
+      <div class="balanco">
+        <div class="balanco-title">Balanço Elevatória G/K</div>
+        <div class="bal-row"><span>Entrada (Garfo + Karitel)</span><span id="bal-gk-capt">0 m³/h</span></div>
+        <div class="bal-row"><span>Saída (pivôs)</span><span style="color:#185FA5;font-weight:700" id="bal-gk-out">0 m³/h</span></div>
+        <div class="bal-saldo"><span>Saldo</span><span id="bal-gk-saldo">0 m³/h</span></div>
+      </div>
+      <div class="slabel">Poços — Módulo 03 (PK10–PK16)</div>
+      <div id="st-km2-pocos"></div>
+      <div class="slabel">R12 — Transposição M02→M03</div>
+      <div id="st-km2-r12"></div>
+    </div>
+
+    <!-- RDM -->
+    <div class="ssec" id="sec-rdm">
+      <div class="slabel">Módulo 01 — P101 a P110</div>
+      <div class="pv-grid" id="g-rdm1"></div>
+      <div class="slabel">Módulo 02 — P112 a P133</div>
+      <div class="pv-grid" id="g-rdm2"></div>
+      <div class="slabel">Poços — Módulo 01</div>
+      <div id="st-rdm1"></div>
+      <div class="slabel">Poços — Módulo 02</div>
+      <div id="st-rdm2"></div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- ALERTAS -->
+    <div class="alert-base alert-over" id="alert-over">
+      <span class="blink">⚠</span>
+      <span id="alert-over-text">Ultrapassagem de demanda!</span>
+    </div>
+    <div class="alert-base alert-gap" id="alert-gap">
+      <span>⚡</span>
+      <span id="alert-gap-text">Gargalo hídrico detectado!</span>
+    </div>
+
+    <!-- KPIs ENERGIA — um por contrato -->
+    <div class="kpi-row">
+      <div class="kpi kpi-blue" id="kpi-km1">
+        <div class="kpi-label">KM1 — 9.500 kW</div>
+        <div class="kpi-val" id="kv-km1">0</div>
+        <div class="kpi-sub">kW instantâneo</div>
+        <div class="kpi-badge badge-ok" id="kp-km1">0%</div>
+      </div>
+      <div class="kpi kpi-purple" id="kpi-km2">
+        <div class="kpi-label">KM2 — 8.800 kW</div>
+        <div class="kpi-val" id="kv-km2">0</div>
+        <div class="kpi-sub">kW instantâneo</div>
+        <div class="kpi-badge badge-ok" id="kp-km2">0%</div>
+      </div>
+      <div class="kpi kpi-green" id="kpi-rdm">
+        <div class="kpi-label">RDM — 3.800 kW</div>
+        <div class="kpi-val" id="kv-rdm">0</div>
+        <div class="kpi-sub">kW instantâneo</div>
+        <div class="kpi-badge badge-ok" id="kp-rdm">0%</div>
+      </div>
+      <div class="kpi kpi-amber">
+        <div class="kpi-label">Pivôs Ligados</div>
+        <div class="kpi-val" style="color:#f59e0b" id="kv-pvs">0</div>
+        <div class="kpi-sub">unidades ativas</div>
+      </div>
+    </div>
+
+    <!-- KPIs ÁGUA -->
+    <div class="water-row">
+      <div class="wkpi">
+        <div class="wkpi-label">Vazão Total — Pivôs</div>
+        <div class="wkpi-val" id="wv-flow">0</div>
+        <div class="wkpi-sub">m³/h instantâneo</div>
+      </div>
+      <div class="wkpi">
+        <div class="wkpi-label">Volume Bombeado/dia</div>
+        <div class="wkpi-val" id="wv-vol">0</div>
+        <div class="wkpi-sub">m³/dia (21h operação)</div>
+      </div>
+      <div class="wkpi">
+        <div class="wkpi-label">Energia Consumida/dia</div>
+        <div class="wkpi-val" id="wv-kwh">0</div>
+        <div class="wkpi-sub">kWh/dia (21h operação)</div>
+      </div>
+    </div>
+
+
+
+    <!-- GAUGES -->
+    <div class="gauges-row">
+      <div class="gauge gauge-ok" id="gc-km1">
+        <div class="gauge-header">
+          <div><div class="gauge-name" style="color:#185FA5">KM1</div><div class="gauge-lim">Limite: 9.500 kW</div></div>
+          <div class="gauge-badge" id="gb-km1">0 kW</div>
+        </div>
+        <div class="gauge-bar-bg"><div class="gauge-bar-fill" id="gf-km1" style="width:0%"></div></div>
+        <div class="gauge-meta">
+          <span><span class="gauge-dot" style="background:#185FA5"></span><span id="gm-km1-pv">Pivôs: 0 kW</span></span>
+          <span><span class="gauge-dot" style="background:#f59e0b"></span><span id="gm-km1-bm">Bomb.: 0 kW</span></span>
+          <span style="margin-left:auto;font-family:monospace;font-weight:700" id="gm-km1-pct">0%</span>
+        </div>
+        <div class="gauge-flow">
+          <span>Pivôs: <b id="gf-km1-q">0 m³/h</b></span>
+          <span>Bomb.: <b id="gf-km1-bq">0 m³/h</b></span>
+        </div>
+      </div>
+      <div class="gauge gauge-ok" id="gc-km2">
+        <div class="gauge-header">
+          <div><div class="gauge-name" style="color:#8b5cf6">KM2</div><div class="gauge-lim">Limite: 8.800 kW</div></div>
+          <div class="gauge-badge" id="gb-km2">0 kW</div>
+        </div>
+        <div class="gauge-bar-bg"><div class="gauge-bar-fill" id="gf-km2" style="width:0%"></div></div>
+        <div class="gauge-meta">
+          <span><span class="gauge-dot" style="background:#8b5cf6"></span><span id="gm-km2-pv">Pivôs: 0 kW</span></span>
+          <span><span class="gauge-dot" style="background:#f59e0b"></span><span id="gm-km2-bm">Bomb.: 0 kW</span></span>
+          <span style="margin-left:auto;font-family:monospace;font-weight:700" id="gm-km2-pct">0%</span>
+        </div>
+        <div class="gauge-flow">
+          <span>Pivôs: <b id="gf-km2-q">0 m³/h</b></span>
+          <span>Bomb.: <b id="gf-km2-bq">0 m³/h</b></span>
+        </div>
+      </div>
+      <div class="gauge gauge-ok" id="gc-rdm">
+        <div class="gauge-header">
+          <div><div class="gauge-name" style="color:#27ae60">RDM</div><div class="gauge-lim">Limite: 3.800 kW</div></div>
+          <div class="gauge-badge" id="gb-rdm">0 kW</div>
+        </div>
+        <div class="gauge-bar-bg"><div class="gauge-bar-fill" id="gf-rdm" style="width:0%"></div></div>
+        <div class="gauge-meta">
+          <span><span class="gauge-dot" style="background:#27ae60"></span><span id="gm-rdm-pv">Pivôs: 0 kW</span></span>
+          <span><span class="gauge-dot" style="background:#f59e0b"></span><span id="gm-rdm-bm">Poços: 0 kW</span></span>
+          <span style="margin-left:auto;font-family:monospace;font-weight:700" id="gm-rdm-pct">0%</span>
+        </div>
+        <div class="gauge-flow">
+          <span>Pivôs: <b id="gf-rdm-q">0 m³/h</b></span>
+          <span>Poços: <b id="gf-rdm-bq">0 m³/h</b></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">
+          Demanda Instantânea (kW)
+          <div class="chart-legend">
+            <div class="leg"><div class="ld" style="background:#185FA5"></div>Pivôs</div>
+            <div class="leg"><div class="ld" style="background:#f59e0b"></div>Bomb.</div>
+            <div class="leg"><div class="ld" style="background:#e74c3c;height:2px;border-radius:0;width:12px;margin-top:4px"></div>Limite</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-kw"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">
+          Vazão por Contrato (m³/h)
+          <div class="chart-legend">
+            <div class="leg"><div class="ld" style="background:#06b6d4"></div>Pivôs</div>
+            <div class="leg"><div class="ld" style="background:#f59e0b"></div>Bomb.</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-flow"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ALERTA PREVENTIVO -->
+<div id="alerta-pivo" style="display:none;margin:0 14px 8px;padding:10px 14px;
+  border-radius:10px;border:1px solid;font-size:12px;font-weight:700;
+  align-items:center;gap:8px"></div>
+
+<!-- RESUMO DO MÊS -->
+<div style="margin:0 14px 10px;background:var(--card-bg,#fff);border:1px solid var(--border,#E2E8F0);
+  border-radius:14px;padding:14px 16px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#718096">
+      📅 Pico do Mês — Total Geral
+    </div>
+    <button onclick="try{MES_PICO=0;MES_PICO_TS=null;atualizarResumoMes(0);}catch(ex){}"
+      style="font-size:9px;padding:3px 8px;border-radius:6px;border:1px solid #E2E8F0;
+      background:none;cursor:pointer;color:#718096;font-family:inherit">Resetar</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+    <div>
+      <div style="font-size:9px;color:#718096;margin-bottom:3px">Maior Demanda</div>
+      <div style="font-size:18px;font-weight:800;color:#2D3748;font-family:monospace" id="mes-pico">0 kW</div>
+    </div>
+    <div>
+      <div style="font-size:9px;color:#718096;margin-bottom:3px">Registrado em</div>
+      <div style="font-size:10px;font-weight:600;color:#4A5568" id="mes-pico-ts">--</div>
+    </div>
+    <div>
+      <div style="font-size:9px;color:#718096;margin-bottom:3px">Margem</div>
+      <div style="font-size:14px;font-weight:800;font-family:monospace" id="mes-margem">-- kW</div>
+    </div>
+  </div>
+</div>
+
+<!-- LOG DE OPERAÇÃO -->
+<div style="margin:0 14px 10px;background:var(--card-bg,#fff);border:1px solid var(--border,#E2E8F0);
+  border-radius:14px;overflow:hidden">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#718096">
+      📋 Log de Operação (24h)
+    </div>
+    <button onclick="try{LOG_PIVOTS=[];renderLog();}catch(ex){}"
+      style="font-size:9px;padding:3px 8px;border-radius:6px;border:1px solid #E2E8F0;
+      background:none;cursor:pointer;color:#718096;font-family:inherit">Limpar</button>
+  </div>
+  <div id="log-list" style="padding:0 16px 12px;max-height:220px;overflow-y:auto">
+    <div style="color:#666;font-size:11px;text-align:center;padding:12px">Nenhuma operação registrada</div>
+  </div>
+</div>
+
+<!-- CENÁRIOS -->
+    <div class="scenarios-card">
+      <div class="sc-header">
+        <div class="sc-title">💾 Cenários Salvos</div>
+        <button class="sc-btn sc-save" onclick="saveScenario()">Salvar Cenário Atual</button>
+      </div>
+      <div class="sc-name-row">
+        <input class="sc-name-input" id="sc-name" placeholder="Nome do cenário (ex: Turno Noite — Safra Algodão)" maxlength="60">
+      </div>
+      <div class="sc-list" id="sc-list">
+        <div class="sc-empty">Nenhum cenário salvo. Configure os pivôs e salve.</div>
+      </div>
+    </div>
+
+    <!-- RESUMO -->
+    <div class="resumo-card">
+      <div class="resumo-title">Pivôs Ativos por Contrato</div>
+      <div class="res-row"><span class="res-tag tag-km1">KM1</span><div class="chips" id="chips-km1"><span style="font-size:11px;color:#aaa;font-style:italic">nenhum</span></div></div>
+      <div class="res-row"><span class="res-tag tag-km2">KM2</span><div class="chips" id="chips-km2"><span style="font-size:11px;color:#aaa;font-style:italic">nenhum</span></div></div>
+      <div class="res-row"><span class="res-tag tag-rdm">RDM</span><div class="chips" id="chips-rdm"><span style="font-size:11px;color:#aaa;font-style:italic">nenhum</span></div></div>
+      <div style="font-size:10px;color:#888;margin-top:8px;padding-top:8px;border-top:1px solid #eee">
+        Bombas: <span id="pump-summary">nenhuma</span>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>var LAM={
+  1:{100:5.445,95:5.732,90:6.05,85:6.406,80:6.806,75:7.26,70:7.779,65:8.377,60:9.075,55:9.9,50:10.89,45:12.1,40:13.613,35:15.557,30:18.15,25:21.78,20:27.225,15:36.3,10:54.45,5:108.9},
+  2:{100:5.3,95:5.579,90:5.889,85:6.235,80:6.625,75:7.067,70:7.571,65:8.154,60:8.833,55:9.636,50:10.6,45:11.778,40:13.25,35:15.143,30:17.667,25:21.2,20:26.5,15:35.333,10:53.0,5:106.0},
+  3:{100:6.3,95:6.632,90:7.0,85:7.412,80:7.875,75:8.4,70:9.0,65:9.692,60:10.5,55:11.454,50:12.6,45:14.0,40:15.75,35:18.0,30:21.0,25:25.2,20:31.5,15:42.0,10:63.0,5:126.0},
+  4:{100:3.92,95:4.126,90:4.356,85:4.612,80:4.9,75:5.227,70:5.6,65:6.031,60:6.533,55:7.127,50:7.84,45:8.711,40:9.8,35:11.2,30:13.067,25:15.68,20:19.6,15:26.133,10:39.2,5:78.4},
+  5:{100:5.52,95:5.811,90:6.133,85:6.494,80:6.9,75:7.36,70:7.886,65:8.492,60:9.2,55:10.036,50:11.04,45:12.267,40:13.8,35:15.771,30:18.4,25:22.08,20:27.6,15:36.8,10:55.2,5:110.4},
+  6:{100:5.82,95:6.126,90:6.467,85:6.847,80:7.275,75:7.76,70:8.314,65:8.954,60:9.7,55:10.582,50:11.64,45:12.933,40:14.55,35:16.629,30:19.4,25:23.28,20:29.1,15:38.8,10:58.2,5:116.4},
+  7:{100:5.52,95:5.811,90:6.133,85:6.494,80:6.9,75:7.36,70:7.886,65:8.492,60:9.2,55:10.036,50:11.04,45:12.267,40:13.8,35:15.771,30:18.4,25:22.08,20:27.6,15:36.8,10:55.2,5:110.4},
+  8:{100:6.58,95:6.926,90:7.311,85:7.741,80:8.225,75:8.773,70:9.4,65:10.123,60:10.967,55:11.964,50:13.16,45:14.622,40:16.45,35:18.8,30:21.933,25:26.32,20:32.9,15:43.867,10:65.8,5:131.6},
+  9:{100:5.46,95:5.747,90:6.067,85:6.423,80:6.825,75:7.28,70:7.8,65:8.4,60:9.1,55:9.927,50:10.92,45:12.133,40:13.65,35:15.6,30:18.2,25:21.84,20:27.3,15:36.4,10:54.6,5:109.2},
+  10:{100:6.3,95:6.632,90:7.0,85:7.412,80:7.875,75:8.4,70:9.0,65:9.692,60:10.5,55:11.454,50:12.6,45:14.0,40:15.75,35:18.0,30:21.0,25:25.2,20:31.5,15:42.0,10:63.0,5:126.0},
+  11:{100:5.52,95:5.811,90:6.133,85:6.494,80:6.9,75:7.36,70:7.886,65:8.492,60:9.2,55:10.036,50:11.04,45:12.267,40:13.8,35:15.771,30:18.4,25:22.08,20:27.6,15:36.8,10:55.2,5:110.4},
+  12:{100:6.3,95:6.632,90:7.0,85:7.412,80:7.875,75:8.4,70:9.0,65:9.692,60:10.5,55:11.454,50:12.6,45:14.0,40:15.75,35:18.0,30:21.0,25:25.2,20:31.5,15:42.0,10:63.0,5:126.0},
+  13:{100:4.275,95:4.5,90:4.75,85:5.029,80:5.344,75:5.7,70:6.107,65:6.577,60:7.125,55:7.773,50:8.55,45:9.5,40:10.688,35:12.214,30:14.25,25:17.1,20:21.375,15:28.5,10:42.75,5:85.5},
+  14:{100:5.76,95:6.063,90:6.4,85:6.777,80:7.2,75:7.68,70:8.229,65:8.861,60:9.6,55:10.473,50:11.52,45:12.8,40:14.4,35:16.457,30:19.2,25:23.04,20:28.8,15:38.4,10:57.6,5:115.2},
+  15:{100:7.38,95:7.768,90:8.2,85:8.682,80:9.225,75:9.84,70:10.543,65:11.354,60:12.3,55:13.418,50:14.76,45:16.4,40:18.45,35:21.086,30:24.6,25:29.52,20:36.9,15:49.2,10:73.8,5:147.6},
+  16:{100:7.19,95:7.568,90:7.989,85:8.459,80:8.988,75:9.587,70:10.271,65:11.062,60:11.983,55:13.073,50:14.38,45:15.978,40:17.975,35:20.543,30:23.967,25:28.76,20:35.95,15:47.933,10:71.9,5:143.8},
+  17:{100:6.3,95:6.632,90:7.0,85:7.412,80:7.875,75:8.4,70:9.0,65:9.692,60:10.5,55:11.454,50:12.6,45:14.0,40:15.75,35:18.0,30:21.0,25:25.2,20:31.5,15:42.0,10:63.0,5:126.0},
+  18:{100:6.51,95:6.853,90:7.233,85:7.659,80:8.137,75:8.68,70:9.3,65:10.015,60:10.85,55:11.836,50:13.02,45:14.467,40:16.275,35:18.6,30:21.7,25:26.04,20:32.55,15:43.4,10:65.1,5:130.2},
+  19:{100:5.75,95:6.053,90:6.389,85:6.765,80:7.188,75:7.667,70:8.214,65:8.846,60:9.583,55:10.454,50:11.5,45:12.778,40:14.375,35:16.429,30:19.167,25:23.0,20:28.75,15:38.333,10:57.5,5:115.0},
+  20:{100:6.84,95:7.2,90:7.6,85:8.047,80:8.55,75:9.12,70:9.771,65:10.523,60:11.4,55:12.436,50:13.68,45:15.2,40:17.1,35:19.543,30:22.8,25:27.36,20:34.2,15:45.6,10:68.4,5:136.8},
+  21:{100:5.47,95:5.758,90:6.078,85:6.435,80:6.838,75:7.293,70:7.814,65:8.415,60:9.117,55:9.945,50:10.94,45:12.156,40:13.675,35:15.629,30:18.233,25:21.88,20:27.35,15:36.467,10:54.7,5:109.4},
+  22:{100:7.206,95:7.585,90:8.007,85:8.478,80:9.008,75:9.608,70:10.294,65:11.086,60:12.01,55:13.102,50:14.412,45:16.013,40:18.015,35:20.589,30:24.02,25:28.824,20:36.03,15:48.04,10:72.06,5:144.12},
+  23:{100:5.28,95:5.558,90:5.867,85:6.212,80:6.6,75:7.04,70:7.543,65:8.123,60:8.8,55:9.6,50:10.56,45:11.733,40:13.2,35:15.086,30:17.6,25:21.12,20:26.4,15:35.2,10:52.8,5:105.6},
+  24:{100:6.3,95:6.632,90:7.0,85:7.412,80:7.875,75:8.4,70:9.0,65:9.692,60:10.5,55:11.454,50:12.6,45:14.0,40:15.75,35:18.0,30:21.0,25:25.2,20:31.5,15:42.0,10:63.0,5:126.0},
+  25:{100:5.8,95:6.105,90:6.444,85:6.824,80:7.25,75:7.733,70:8.286,65:8.923,60:9.667,55:10.546,50:11.6,45:12.889,40:14.5,35:16.571,30:19.333,25:23.2,20:29.0,15:38.667,10:58.0,5:116.0},
+  26:{100:5.7,95:6.0,90:6.333,85:6.706,80:7.125,75:7.6,70:8.143,65:8.769,60:9.5,55:10.364,50:11.4,45:12.667,40:14.25,35:16.286,30:19.0,25:22.8,20:28.5,15:38.0,10:57.0,5:114.0},
+  27:{100:5.34,95:5.621,90:5.933,85:6.282,80:6.675,75:7.12,70:7.629,65:8.215,60:8.9,55:9.709,50:10.68,45:11.867,40:13.35,35:15.257,30:17.8,25:21.36,20:26.7,15:35.6,10:53.4,5:106.8},
+  28:{100:6.68,95:7.032,90:7.422,85:7.859,80:8.35,75:8.907,70:9.543,65:10.277,60:11.133,55:12.146,50:13.36,45:14.844,40:16.7,35:19.086,30:22.267,25:26.72,20:33.4,15:44.533,10:66.8,5:133.6},
+  29:{100:5.14,95:5.41,90:5.711,85:6.047,80:6.425,75:6.853,70:7.343,65:7.908,60:8.567,55:9.345,50:10.28,45:11.422,40:12.85,35:14.686,30:17.133,25:20.56,20:25.7,15:34.267,10:51.4,5:102.8},
+  30:{100:6.0,95:6.316,90:6.667,85:7.059,80:7.5,75:8.0,70:8.571,65:9.231,60:10.0,55:10.909,50:12.0,45:13.333,40:15.0,35:17.143,30:20.0,25:24.0,20:30.0,15:40.0,10:60.0,5:120.0},
+  31:{100:6.18,95:6.505,90:6.867,85:7.271,80:7.725,75:8.24,70:8.829,65:9.508,60:10.3,55:11.236,50:12.36,45:13.733,40:15.45,35:17.657,30:20.6,25:24.72,20:30.9,15:41.2,10:61.8,5:123.6},
+  32:{100:5.7,95:6.0,90:6.333,85:6.706,80:7.125,75:7.6,70:8.143,65:8.769,60:9.5,55:10.364,50:11.4,45:12.667,40:14.25,35:16.286,30:19.0,25:22.8,20:28.5,15:38.0,10:57.0,5:114.0},
+  33:{100:6.0,95:6.316,90:6.667,85:7.059,80:7.5,75:8.0,70:8.571,65:9.231,60:10.0,55:10.909,50:12.0,45:13.333,40:15.0,35:17.143,30:20.0,25:24.0,20:30.0,15:40.0,10:60.0,5:120.0},
+  34:{100:6.72,95:7.074,90:7.467,85:7.906,80:8.4,75:8.96,70:9.6,65:10.338,60:11.2,55:12.218,50:13.44,45:14.933,40:16.8,35:19.2,30:22.4,25:26.88,20:33.6,15:44.8,10:67.2,5:134.4},
+  35:{100:5.82,95:6.126,90:6.467,85:6.847,80:7.275,75:7.76,70:8.314,65:8.954,60:9.7,55:10.582,50:11.64,45:12.933,40:14.55,35:16.629,30:19.4,25:23.28,20:29.1,15:38.8,10:58.2,5:116.4},
+  36:{100:7.2,95:7.579,90:8.0,85:8.471,80:9.0,75:9.6,70:10.286,65:11.077,60:12.0,55:13.091,50:14.4,45:16.0,40:18.0,35:20.571,30:24.0,25:28.8,20:36.0,15:48.0,10:72.0,5:144.0},
+  37:{100:9.04,95:9.516,90:10.044,85:10.635,80:11.3,75:12.688,70:12.914,65:13.908,60:15.067,55:16.436,50:18.08,45:20.089,40:22.6,35:25.829,30:30.133,25:36.16,20:45.2,15:60.267,10:90.4,5:180.8},
+  38:{100:8.05,95:8.474,90:8.944,85:9.471,80:10.062,75:10.733,70:11.5,65:12.385,60:13.417,55:14.636,50:16.1,45:17.889,40:20.125,35:23.0,30:26.833,25:32.2,20:40.25,15:53.667,10:80.5,5:161.0},
+  39:{100:5.58,95:5.874,90:6.2,85:6.565,80:6.975,75:7.44,70:7.971,65:8.585,60:9.3,55:10.146,50:11.16,45:12.4,40:13.95,35:15.943,30:18.6,25:22.32,20:27.9,15:37.2,10:55.8,5:111.6},
+  40:{100:6.96,95:7.326,90:7.733,85:8.188,80:8.7,75:9.28,70:9.943,65:10.708,60:11.6,55:12.655,50:13.92,45:15.467,40:17.4,35:19.886,30:23.2,25:27.84,20:34.8,15:46.4,10:69.6,5:139.2},
+  41:{100:6.44,95:6.779,90:7.156,85:7.577,80:8.05,75:8.587,70:9.2,65:9.908,60:10.733,55:11.709,50:12.88,45:14.311,40:16.1,35:18.4,30:21.467,25:25.76,20:32.2,15:42.933,10:64.4,5:128.8},
+  42:{100:5.76,95:6.063,90:6.4,85:6.777,80:7.2,75:7.68,70:8.229,65:8.861,60:9.6,55:10.473,50:11.52,45:12.8,40:14.4,35:16.457,30:19.2,25:23.04,20:28.8,15:38.4,10:57.6,5:115.2},
+  43:{100:6.79,95:7.147,90:7.544,85:7.988,80:8.488,75:9.053,70:9.7,65:10.446,60:11.317,55:12.345,50:13.58,45:15.089,40:16.975,35:19.4,30:22.633,25:27.16,20:33.95,15:45.267,10:67.9,5:135.8},
+  44:{100:7.26,95:7.642,90:8.067,85:8.541,80:9.075,75:9.68,70:10.371,65:11.169,60:12.1,55:13.2,50:14.52,45:16.133,40:18.15,35:20.743,30:24.2,25:29.04,20:36.3,15:48.4,10:72.6,5:145.2},
+  45:{100:6.12,95:6.442,90:6.8,85:7.2,80:7.65,75:8.16,70:8.743,65:9.415,60:10.2,55:11.127,50:12.24,45:13.6,40:15.3,35:17.486,30:20.4,25:24.48,20:30.6,15:40.8,10:61.2,5:122.4},
+  46:{100:6.66,95:7.011,90:7.4,85:7.835,80:8.325,75:8.88,70:9.514,65:10.246,60:11.1,55:12.109,50:13.32,45:14.8,40:16.65,35:19.029,30:22.2,25:26.64,20:33.3,15:44.4,10:66.6,5:133.2},
+  47:{100:7.42,95:7.811,90:8.244,85:8.729,80:9.275,75:9.893,70:10.6,65:11.415,60:12.367,55:13.491,50:14.84,45:16.489,40:18.55,35:21.2,30:24.733,25:29.68,20:37.1,15:49.467,10:74.2,5:148.4},
+  48:{100:6.8,95:7.158,90:7.556,85:8.0,80:8.5,75:9.067,70:9.714,65:10.461,60:11.333,55:12.364,50:13.6,45:15.111,40:17.0,35:19.429,30:22.667,25:27.2,20:34.0,15:45.333,10:68.0,5:136.0},
+  49:{100:6.72,95:7.074,90:7.467,85:7.906,80:8.4,75:8.96,70:9.6,65:10.338,60:11.2,55:12.218,50:13.44,45:14.933,40:16.8,35:19.2,30:22.4,25:26.88,20:33.6,15:44.8,10:67.2,5:134.4},
+  50:{100:6.78,95:7.137,90:7.533,85:7.976,80:8.475,75:9.04,70:9.686,65:10.431,60:11.3,55:12.327,50:13.56,45:15.067,40:16.95,35:19.371,30:22.6,25:27.12,20:33.9,15:45.2,10:67.8,5:135.6},
+  51:{100:6.05,95:6.368,90:6.722,85:7.118,80:7.562,75:8.067,70:8.643,65:9.308,60:10.083,55:11.0,50:12.1,45:13.444,40:15.125,35:17.286,30:20.167,25:24.2,20:30.25,15:40.333,10:60.5,5:121.0},
+  52:{100:6.955,95:7.321,90:7.728,85:8.182,80:8.694,75:9.273,70:9.936,65:10.7,60:11.592,55:12.646,50:13.91,45:15.456,40:17.387,35:19.871,30:23.183,25:27.82,20:34.775,15:46.367,10:69.55,5:139.1},
+  53:{100:4.63,95:4.874,90:5.144,85:5.447,80:5.787,75:6.173,70:6.614,65:7.123,60:7.717,55:8.418,50:9.26,45:10.289,40:11.575,35:13.229,30:15.433,25:18.52,20:23.15,15:30.867,10:46.3,5:92.6},
+  54:{100:5.8,95:6.105,90:6.444,85:6.824,80:7.25,75:7.733,70:8.286,65:8.923,60:9.667,55:10.546,50:11.6,45:12.889,40:14.5,35:16.571,30:19.333,25:23.2,20:29.0,15:38.667,10:58.0,5:116.0},
+  55:{100:6.48,95:6.821,90:7.2,85:7.623,80:8.1,75:8.64,70:9.257,65:9.969,60:10.8,55:11.782,50:12.96,45:14.4,40:16.2,35:18.514,30:21.6,25:25.92,20:32.4,15:43.2,10:64.8,5:129.6},
+  56:{100:6.18,95:6.505,90:6.867,85:7.271,80:7.725,75:8.24,70:8.829,65:9.508,60:10.3,55:11.236,50:12.36,45:13.733,40:15.45,35:17.657,30:20.6,25:24.72,20:30.9,15:41.2,10:61.8,5:123.6},
+  57:{100:5.88,95:6.189,90:6.533,85:6.918,80:7.35,75:7.84,70:8.4,65:9.046,60:9.8,55:10.691,50:11.76,45:13.067,40:14.7,35:16.8,30:19.6,25:23.52,20:29.4,15:39.2,10:58.8,5:117.6},
+  58:{100:6.54,95:6.884,90:7.267,85:7.694,80:8.175,75:8.72,70:9.343,65:10.062,60:10.9,55:11.891,50:13.08,45:14.533,40:16.35,35:18.686,30:21.8,25:26.16,20:32.7,15:43.6,10:65.4,5:130.8},
+  59:{100:5.18,95:5.453,90:5.756,85:6.094,80:6.475,75:6.907,70:7.4,65:7.969,60:8.633,55:9.418,50:10.36,45:11.511,40:12.95,35:14.8,30:17.267,25:20.72,20:25.9,15:34.533,10:51.8,5:103.6},
+  60:{100:6.78,95:7.137,90:7.533,85:7.976,80:8.475,75:9.04,70:9.686,65:10.431,60:11.3,55:12.327,50:13.56,45:15.067,40:16.95,35:19.371,30:22.6,25:27.12,20:33.9,15:45.2,10:67.8,5:135.6},
+  61:{100:6.09,95:6.41,90:6.767,85:7.165,80:7.612,75:8.12,70:8.7,65:9.369,60:10.15,55:11.073,50:12.18,45:13.533,40:15.225,35:17.4,30:20.3,25:24.36,20:30.45,15:40.6,10:60.9,5:121.8},
+  62:{100:5.58,95:5.874,90:6.2,85:6.565,80:6.975,75:7.44,70:7.971,65:8.585,60:9.3,55:10.146,50:11.16,45:12.4,40:13.95,35:15.943,30:18.6,25:22.32,20:27.9,15:37.2,10:55.8,5:111.6},
+  63:{100:3.535,95:3.721,90:3.928,85:4.159,80:4.419,75:4.713,70:5.05,65:5.439,60:5.892,55:6.427,50:7.07,45:7.856,40:8.838,35:10.1,30:11.783,25:14.14,20:17.675,15:23.567,10:35.35,5:70.7},
+  64:{100:5.45,95:5.737,90:6.056,85:6.412,80:6.812,75:7.267,70:7.786,65:8.385,60:9.083,55:9.909,50:10.9,45:12.111,40:13.625,35:15.571,30:18.167,25:21.8,20:27.25,15:36.333,10:54.5,5:109.0},
+  65:{100:7.27,95:7.653,90:8.078,85:8.553,80:9.088,75:9.693,70:10.386,65:11.185,60:12.117,55:13.218,50:14.54,45:16.156,40:18.175,35:20.771,30:24.233,25:29.08,20:36.35,15:48.467,10:72.7,5:145.4},
+  66:{100:5.6,95:5.895,90:6.222,85:6.588,80:7.0,75:7.467,70:8.0,65:8.615,60:9.333,55:10.182,50:11.2,45:12.444,40:14.0,35:16.0,30:18.667,25:22.4,20:28.0,15:37.333,10:56.0,5:112.0},
+  67:{100:5.0,95:5.263,90:5.556,85:5.882,80:6.25,75:6.667,70:7.143,65:7.692,60:8.333,55:9.091,50:10.0,45:11.111,40:12.5,35:14.286,30:16.667,25:20.0,20:25.0,15:33.333,10:50.0,5:100.0},
+  68:{100:4.8,95:5.053,90:5.333,85:5.647,80:6.0,75:6.4,70:6.857,65:7.385,60:8.0,55:8.727,50:9.6,45:10.667,40:12.0,35:13.714,30:16.0,25:19.2,20:24.0,15:32.0,10:48.0,5:96.0},
+  69:{100:4.6,95:4.842,90:5.111,85:5.412,80:5.75,75:6.133,70:6.571,65:7.077,60:7.667,55:8.364,50:9.2,45:10.222,40:11.5,35:13.143,30:15.333,25:18.4,20:23.0,15:30.667,10:46.0,5:92.0},
+  70:{100:6.42,95:6.758,90:7.133,85:7.553,80:8.025,75:8.56,70:9.171,65:9.877,60:10.7,55:11.673,50:12.84,45:14.267,40:16.05,35:18.343,30:21.4,25:25.68,20:32.1,15:42.8,10:64.2,5:128.4},
+  71:{100:4.85,95:5.105,90:5.389,85:5.706,80:6.062,75:6.467,70:6.929,65:7.462,60:8.083,55:8.818,50:9.7,45:10.778,40:12.125,35:13.857,30:16.167,25:19.4,20:24.25,15:32.333,10:48.5,5:97.0},
+  72:{100:6.12,95:6.442,90:6.8,85:7.2,80:7.65,75:8.16,70:8.743,65:9.415,60:10.2,55:11.127,50:12.24,45:13.6,40:15.3,35:17.486,30:20.4,25:24.48,20:30.6,15:40.8,10:61.2,5:122.4},
+  73:{100:6.76,95:7.116,90:7.511,85:7.953,80:8.45,75:9.013,70:9.657,65:10.4,60:11.267,55:12.291,50:13.52,45:15.022,40:16.9,35:19.314,30:22.533,25:27.04,20:33.8,15:45.067,10:67.6,5:135.2},
+  74:{100:6.76,95:7.116,90:7.511,85:7.953,80:8.45,75:9.013,70:9.657,65:10.4,60:11.267,55:12.291,50:13.52,45:15.022,40:16.9,35:19.314,30:22.533,25:27.04,20:33.8,15:45.067,10:67.6,5:135.2},
+  101:{100:5.6,95:5.895,90:6.222,85:6.588,80:7.0,75:7.467,70:8.0,65:8.615,60:9.333,55:10.182,50:11.2,45:12.444,40:14.0,35:16.0,30:18.667,25:22.4,20:28.0,15:37.333,10:56.0,5:112.0},
+  102:{100:5.8,95:6.105,90:6.444,85:6.824,80:7.25,75:7.733,70:8.286,65:8.923,60:9.667,55:10.546,50:11.6,45:12.889,40:14.5,35:16.571,30:19.333,25:23.2,20:29.0,15:38.667,10:58.0,5:116.0},
+  103:{100:5.12,95:5.389,90:5.689,85:6.024,80:6.4,75:6.827,70:7.314,65:7.877,60:8.533,55:9.309,50:10.24,45:11.378,40:12.8,35:14.629,30:17.067,25:20.48,20:25.6,15:34.133,10:51.2,5:102.4},
+  104:{100:5.335,95:5.616,90:5.928,85:6.277,80:6.669,75:7.113,70:7.621,65:8.208,60:8.892,55:9.7,50:10.67,45:11.856,40:13.338,35:15.243,30:17.783,25:21.34,20:26.675,15:35.567,10:53.35,5:106.7},
+  105:{100:5.8,95:6.105,90:6.444,85:6.824,80:7.25,75:7.733,70:8.286,65:8.923,60:9.667,55:10.546,50:11.6,45:12.889,40:14.5,35:16.571,30:19.333,25:23.2,20:29.0,15:38.667,10:58.0,5:116.0},
+  106:{100:5.247,95:5.523,90:5.83,85:6.173,80:6.559,75:6.996,70:7.496,65:8.072,60:8.745,55:9.54,50:10.494,45:11.66,40:13.117,35:14.991,30:17.49,25:20.988,20:26.235,15:34.98,10:52.47,5:104.94},
+  107:{100:5.8,95:6.105,90:6.444,85:6.824,80:7.25,75:7.733,70:8.286,65:8.923,60:9.667,55:10.546,50:11.6,45:12.889,40:14.5,35:16.571,30:19.333,25:23.2,20:29.0,15:38.667,10:58.0,5:116.0},
+  108:{100:5.8,95:6.105,90:6.444,85:6.824,80:7.25,75:7.733,70:8.286,65:8.923,60:9.667,55:10.546,50:11.6,45:12.889,40:14.5,35:16.571,30:19.333,25:23.2,20:29.0,15:38.667,10:58.0,5:116.0},
+  109:{100:5.8,95:6.105,90:6.444,85:6.824,80:7.25,75:7.733,70:8.286,65:8.923,60:9.667,55:10.546,50:11.6,45:12.889,40:14.5,35:16.571,30:19.333,25:23.2,20:29.0,15:38.667,10:58.0,5:116.0},
+  110:{100:5.8,95:6.105,90:6.444,85:6.824,80:7.25,75:7.733,70:8.286,65:8.923,60:9.667,55:10.546,50:11.6,45:12.889,40:14.5,35:16.571,30:19.333,25:23.2,20:29.0,15:38.667,10:58.0,5:116.0},
+  112:{100:6.64,95:6.989,90:7.378,85:7.812,80:8.3,75:8.853,70:9.486,65:10.215,60:11.067,55:12.073,50:13.28,45:14.756,40:16.6,35:18.971,30:22.133,25:26.56,20:33.2,15:44.267,10:66.4,5:132.8},
+  113:{100:6.18,95:6.505,90:6.867,85:7.271,80:7.725,75:8.24,70:8.829,65:9.508,60:10.3,55:11.236,50:12.36,45:13.733,40:15.45,35:17.657,30:20.6,25:24.72,20:30.9,15:41.2,10:61.8,5:123.6},
+  114:{100:6.21,95:6.537,90:6.9,85:7.306,80:7.763,75:8.28,70:8.871,65:9.554,60:10.35,55:11.291,50:12.42,45:13.8,40:15.525,35:17.743,30:20.7,25:24.84,20:31.05,15:41.4,10:62.1,5:124.2},
+  115:{100:7.27,95:7.653,90:8.078,85:8.553,80:9.088,75:9.693,70:10.386,65:11.185,60:12.117,55:13.218,50:14.54,45:16.156,40:18.175,35:20.771,30:24.233,25:29.08,20:36.35,15:48.467,10:72.7,5:145.4},
+  116:{100:7.12,95:7.495,90:7.911,85:8.377,80:8.9,75:9.493,70:10.171,65:10.954,60:11.867,55:12.945,50:14.24,45:15.822,40:17.8,35:20.343,30:23.733,25:28.48,20:35.6,15:47.467,10:71.2,5:142.4},
+  117:{100:7.27,95:7.653,90:8.078,85:8.553,80:9.088,75:9.693,70:10.386,65:11.185,60:12.117,55:13.218,50:14.54,45:16.156,40:18.175,35:20.771,30:24.233,25:29.08,20:36.35,15:48.467,10:72.7,5:145.4},
+  118:{100:7.06,95:7.432,90:7.844,85:8.306,80:8.825,75:9.413,70:10.086,65:10.861,60:11.767,55:12.836,50:14.12,45:15.689,40:17.65,35:20.171,30:23.533,25:28.24,20:35.3,15:47.067,10:70.6,5:141.2},
+  119:{100:7.27,95:7.653,90:8.078,85:8.553,80:9.088,75:9.693,70:10.386,65:11.185,60:12.117,55:13.218,50:14.54,45:16.156,40:18.175,35:20.771,30:24.233,25:29.08,20:36.35,15:48.467,10:72.7,5:145.4},
+  120:{100:7.27,95:7.653,90:8.078,85:8.553,80:9.088,75:9.693,70:10.386,65:11.185,60:12.117,55:13.218,50:14.54,45:16.156,40:18.175,35:20.771,30:24.233,25:29.08,20:36.35,15:48.467,10:72.7,5:145.4},
+  121:{100:5.11,95:5.379,90:5.678,85:6.012,80:6.388,75:6.813,70:7.3,65:7.862,60:8.517,55:9.291,50:10.22,45:11.356,40:12.775,35:14.6,30:17.033,25:20.44,20:25.55,15:34.067,10:51.1,5:102.2},
+  122:{100:6.85,95:7.21,90:7.611,85:8.059,80:8.562,75:9.133,70:9.786,65:10.539,60:11.417,55:12.454,50:13.7,45:15.222,40:17.125,35:19.571,30:22.833,25:27.4,20:34.25,15:45.667,10:68.5,5:137.0},
+  123:{100:6.55,95:6.895,90:7.278,85:7.706,80:8.188,75:8.733,70:9.357,65:10.077,60:10.917,55:11.909,50:13.1,45:14.556,40:16.375,35:18.714,30:21.833,25:26.2,20:32.75,15:43.667,10:65.5,5:131.0},
+  124:{100:5.88,95:6.189,90:6.533,85:6.918,80:7.35,75:7.84,70:8.4,65:9.046,60:9.8,55:10.691,50:11.76,45:13.067,40:14.7,35:16.8,30:19.6,25:23.52,20:29.4,15:39.2,10:58.8,5:117.6},
+  125:{100:4.73,95:4.979,90:5.256,85:5.565,80:5.912,75:6.307,70:6.757,65:7.277,60:7.883,55:8.6,50:9.46,45:10.511,40:11.825,35:13.514,30:15.767,25:18.92,20:23.65,15:31.533,10:47.3,5:94.6},
+  126:{100:6.6,95:6.947,90:7.333,85:7.765,80:8.25,75:8.8,70:9.429,65:10.154,60:11.0,55:12.0,50:13.2,45:14.667,40:16.5,35:18.857,30:22.0,25:26.4,20:33.0,15:44.0,10:66.0,5:132.0},
+  127:{100:5.87,95:6.179,90:6.522,85:6.906,80:7.338,75:7.827,70:8.386,65:9.031,60:9.783,55:10.673,50:11.74,45:13.044,40:14.675,35:16.771,30:19.567,25:23.48,20:29.35,15:39.133,10:58.7,5:117.4},
+  128:{100:6.97,95:7.337,90:7.744,85:8.2,80:8.713,75:9.293,70:9.957,65:10.723,60:11.617,55:12.673,50:13.94,45:15.489,40:17.425,35:19.914,30:23.233,25:27.88,20:34.85,15:46.467,10:69.7,5:139.4},
+  129:{100:5.87,95:6.179,90:6.522,85:6.906,80:7.338,75:7.827,70:8.386,65:9.031,60:9.783,55:10.673,50:11.74,45:13.044,40:14.675,35:16.771,30:19.567,25:23.48,20:29.35,15:39.133,10:58.7,5:117.4},
+  130:{100:7.26,95:7.642,90:8.067,85:8.541,80:9.075,75:9.68,70:10.371,65:11.169,60:12.1,55:13.2,50:14.52,45:16.133,40:18.15,35:20.743,30:24.2,25:29.04,20:36.3,15:48.4,10:72.6,5:145.2},
+  131:{100:7.5,95:7.895,90:8.333,85:8.823,80:9.375,75:10.0,70:10.714,65:11.539,60:12.5,55:13.636,50:15.0,45:16.667,40:18.75,35:21.429,30:25.0,25:30.0,20:37.5,15:50.0,10:75.0,5:150.0},
+  132:{100:7.68,95:8.084,90:8.533,85:9.035,80:9.6,75:10.24,70:10.971,65:11.815,60:12.8,55:13.964,50:15.36,45:17.067,40:19.2,35:21.943,30:25.6,25:30.72,20:38.4,15:51.2,10:76.8,5:153.6},
+  133:{100:6.58,95:6.926,90:7.311,85:7.741,80:8.225,75:8.773,70:9.4,65:10.123,60:10.967,55:11.964,50:13.16,45:14.622,40:16.45,35:18.8,30:21.933,25:26.32,20:32.9,15:43.867,10:65.8,5:131.6},
+};
+
+// ═══════════════════════════════════════════════════════
+// DADOS — PIVÔS
+// ═══════════════════════════════════════════════════════
+var PIVOTS=[
+  {n:1,s:'KM1',m:'M01',kw:147.1,q:714.3,a:150.0},{n:2,s:'KM1',m:'M01',kw:147.1,q:589.1,a:123.7},
+  {n:3,s:'KM1',m:'M01',kw:147.1,q:714.3,a:150.0},{n:4,s:'KM1',m:'M01',kw:91.94,q:339.5,a:62.8},
+  {n:5,s:'KM1',m:'M01',kw:183.88,q:714.3,a:150.0},{n:6,s:'KM1',m:'M01',kw:183.88,q:714.3,a:150.0},
+  {n:7,s:'KM1',m:'M01',kw:183.88,q:572.1,a:120.1},{n:8,s:'KM1',m:'M01',kw:183.88,q:572.1,a:120.1},
+  {n:9,s:'KM1',m:'M01',kw:147.1,q:715.5,a:150.0},{n:10,s:'KM1',m:'M01',kw:183.88,q:715.5,a:150.0},
+  {n:11,s:'KM1',m:'M01',kw:147.1,q:534.0,a:114.0},{n:12,s:'KM1',m:'M01',kw:183.88,q:534.0,a:114.0},
+  {n:13,s:'KM1',m:'M01',kw:91.94,q:534.0,a:114.4},{n:14,s:'KM1',m:'M01',kw:183.88,q:643.0,a:150.0},
+  {n:15,s:'KM1',m:'M01',kw:147.1,q:714.3,a:150.0},{n:16,s:'KM1',m:'M01',kw:128.71,q:714.3,a:150.0},
+  {n:17,s:'KM1',m:'M01',kw:147.1,q:572.1,a:120.1},{n:18,s:'KM1',m:'M01',kw:128.71,q:572.1,a:120.1},
+  {n:19,s:'KM1',m:'M01',kw:147.1,q:715.5,a:150.0},{n:20,s:'KM1',m:'M01',kw:183.88,q:715.5,a:150.0},
+  {n:21,s:'KM1',m:'M01',kw:147.1,q:429.0,a:100.0},{n:22,s:'KM1',m:'M01',kw:147.1,q:429.0,a:100.0},
+  {n:23,s:'KM1',m:'M01',kw:147.1,q:643.0,a:150.0},{n:24,s:'KM1',m:'M01',kw:183.88,q:643.0,a:150.0},
+  {n:25,s:'KM1',m:'M01',kw:110.32,q:520.0,a:112.0},{n:26,s:'KM1',m:'M01',kw:183.88,q:520.0,a:112.0},
+  {n:27,s:'KM1',m:'M01',kw:128.71,q:520.0,a:112.0},{n:28,s:'KM1',m:'M01',kw:147.1,q:520.0,a:112.0},
+  {n:29,s:'KM1',m:'M01',kw:128.71,q:520.0,a:112.0},{n:30,s:'KM1',m:'M01',kw:128.71,q:654.0,a:145.0},
+  {n:31,s:'KM1',m:'M01',kw:73.55,q:654.0,a:145.0},{n:32,s:'KM1',m:'M01',kw:110.32,q:654.0,a:145.0},
+  {n:33,s:'KM1',m:'M01',kw:110.32,q:654.0,a:145.0},{n:34,s:'KM1',m:'M01',kw:91.94,q:654.0,a:145.0},
+  {n:35,s:'KM1',m:'M02',kw:172.84,q:641.7,a:150.5},{n:36,s:'KM1',m:'M02',kw:161.81,q:716.9,a:150.5},
+  {n:37,s:'KM1',m:'M02',kw:110.32,q:518.0,a:72.0},{n:38,s:'KM1',m:'M02',kw:162.55,q:716.9,a:141.0},
+  {n:39,s:'KM1',m:'M02',kw:110.32,q:598.1,a:125.6},{n:40,s:'KM1',m:'M02',kw:158.13,q:716.9,a:150.5},
+  {n:45,s:'KM1',m:'M02',kw:161.07,q:587.9,a:123.5},{n:46,s:'KM1',m:'M02',kw:177.99,q:759.3,a:159.4},
+  {n:47,s:'KM1',m:'M02',kw:220.65,q:718.2,a:152.4},{n:48,s:'KM1',m:'M02',kw:155.19,q:759.3,a:159.4},
+  {n:49,s:'KM1',m:'M02',kw:144.89,q:592.0,a:124.3},
+  {n:41,s:'KM1',m:'M02',kw:146.36,q:659.7,a:138.6},{n:42,s:'KM1',m:'M02',kw:110.32,q:599.6,a:125.9},
+  {n:43,s:'KM1',m:'M02',kw:146.36,q:659.7,a:138.6},{n:52,s:'KM2',m:'M02',kw:185.35,q:663.6,a:377.2},
+  {n:73,s:'KM2',m:'M02',kw:220.65,q:663.6,a:377.2},{n:74,s:'KM2',m:'M02',kw:220.65,q:663.6,a:377.2},
+  {n:44,s:'KM2',m:'M03',kw:110.32,q:550.1,a:74.7},{n:50,s:'KM2',m:'M03',kw:110.32,q:504.9,a:110.0},
+  {n:51,s:'KM2',m:'M03',kw:110.32,q:504.9,a:110.0},{n:53,s:'KM2',m:'M03',kw:110.32,q:565.3,a:109.5},
+  {n:54,s:'KM2',m:'M03',kw:110.32,q:565.3,a:109.5},{n:55,s:'KM2',m:'M03',kw:220.65,q:720.6,a:151.3},
+  {n:56,s:'KM2',m:'M03',kw:110.32,q:720.0,a:151.2},{n:57,s:'KM2',m:'M03',kw:147.1,q:660.0,a:139.2},
+  {n:58,s:'KM2',m:'M03',kw:110.32,q:715.4,a:150.2},{n:59,s:'KM2',m:'M03',kw:128.71,q:660.0,a:139.2},
+  {n:60,s:'KM2',m:'M03',kw:128.71,q:660.0,a:139.2},{n:61,s:'KM2',m:'M03',kw:128.71,q:532.3,a:111.8},
+  {n:62,s:'KM2',m:'M03',kw:128.71,q:532.3,a:111.8},{n:63,s:'KM2',m:'M03',kw:110.32,q:45.0,a:10.0},
+  {n:64,s:'KM2',m:'M03',kw:110.32,q:35.0,a:8.0},{n:65,s:'KM2',m:'M03',kw:110.32,q:80.0,a:18.0},
+  {n:66,s:'KM2',m:'M03',kw:128.71,q:480.3,a:100.9},{n:67,s:'KM2',m:'M03',kw:128.71,q:382.1,a:80.2},
+  {n:68,s:'KM2',m:'M03',kw:128.71,q:382.1,a:80.2},{n:69,s:'KM2',m:'M03',kw:128.71,q:382.1,a:80.2},
+  {n:70,s:'KM2',m:'M03',kw:128.71,q:496.7,a:99.1},{n:71,s:'KM2',m:'M03',kw:29.42,q:200.0,a:50.0},
+  {n:72,s:'KM2',m:'M03',kw:128.71,q:597.7,a:125.5},
+  {n:101,s:'RDM1',m:'RDM1',kw:111.85,q:552.5,a:116.2},{n:102,s:'RDM1',m:'RDM1',kw:93.21,q:486.6,a:102.2},
+  {n:103,s:'RDM1',m:'RDM1',kw:74.57,q:485.8,a:102.0},{n:104,s:'RDM1',m:'RDM1',kw:74.57,q:485.8,a:102.0},
+  {n:110,s:'RDM1',m:'RDM1',kw:93.21,q:485.6,a:102.2},
+  {n:105,s:'RDM2',m:'RDM1',kw:74.57,q:485.8,a:102.0},{n:106,s:'RDM2',m:'RDM1',kw:74.57,q:485.8,a:102.0},
+  {n:107,s:'RDM2',m:'RDM1',kw:93.21,q:485.8,a:102.0},{n:108,s:'RDM2',m:'RDM1',kw:74.57,q:485.8,a:102.0},
+  {n:109,s:'RDM2',m:'RDM1',kw:93.21,q:382.1,a:102.0},
+  {n:112,s:'RDM2',m:'RDM2',kw:130.50,q:715.9,a:150.3},{n:113,s:'RDM2',m:'RDM2',kw:130.50,q:715.0,a:150.1},
+  {n:114,s:'RDM2',m:'RDM2',kw:111.85,q:572.1,a:120.1},{n:115,s:'RDM2',m:'RDM2',kw:130.50,q:715.9,a:150.3},
+  {n:116,s:'RDM2',m:'RDM2',kw:130.50,q:701.6,a:150.3},{n:117,s:'RDM2',m:'RDM2',kw:130.50,q:715.9,a:150.3},
+  {n:118,s:'RDM2',m:'RDM2',kw:130.50,q:694.9,a:150.1},{n:119,s:'RDM2',m:'RDM2',kw:149.14,q:715.9,a:150.3},
+  {n:120,s:'RDM2',m:'RDM2',kw:149.14,q:715.9,a:150.3},{n:121,s:'RDM2',m:'RDM2',kw:130.50,q:715.9,a:150.3},
+  {n:122,s:'RDM2',m:'RDM2',kw:149.14,q:715.0,a:150.1},{n:123,s:'RDM2',m:'RDM2',kw:130.50,q:715.9,a:150.3},
+  {n:124,s:'RDM2',m:'RDM2',kw:130.50,q:700.7,a:150.1},{n:125,s:'RDM2',m:'RDM2',kw:130.50,q:480.0,a:100.8},
+  {n:126,s:'RDM2',m:'RDM2',kw:130.50,q:669.4,a:140.6},{n:127,s:'RDM2',m:'RDM2',kw:149.14,q:487.8,a:102.4},
+  {n:128,s:'RDM2',m:'RDM2',kw:130.50,q:669.4,a:140.6},{n:129,s:'RDM2',m:'RDM2',kw:149.14,q:487.8,a:102.4},
+  {n:130,s:'RDM2',m:'RDM2',kw:149.14,q:715.0,a:150.1},{n:131,s:'RDM2',m:'RDM2',kw:149.14,q:762.7,a:100.1},
+  {n:132,s:'RDM2',m:'RDM2',kw:149.14,q:762.7,a:100.1},{n:133,s:'RDM2',m:'RDM2',kw:149.14,q:481.5,a:101.1}
+];
+
+// ═══════════════════════════════════════════════════════
+// DADOS — ESTAÇÕES
+// ═══════════════════════════════════════════════════════
+var STATIONS={
+  km1_capt:[
+    {id:'prim01',name:'Primavera 01',total:3,kw_b:184,q_b:803,role:'capt'},
+    {id:'prim02',name:'Primavera 02',total:5,kw_b:184,q_b:786,role:'capt'},
+    {id:'bomnome',name:'Bom Nome',total:12,kw_b:184,q_b:560,role:'capt'},
+    {id:'prim03',name:'Primavera 03',total:7,kw_b:147,q_b:900,role:'capt'},
+  ],
+  km1_out:[
+    {id:'unif45',name:'Unificada 4/5',total:14,kw_b:368,q_b:930,role:'out'},
+  ],
+  km2_capt:[
+    {id:'garfo',name:'Garfo',total:10,kw_b:184,q_b:585,role:'capt'},
+    {id:'karitel',name:'Karitel',total:10,kw_b:184,q_b:585,role:'capt'},
+  ],
+  km2_out:[
+    {id:'elevgk',name:'Elevatória G e K',total:24,kw_b:184,q_b:542,role:'out'},
+  ],
+  km2_pocos:[
+    {id:'pk04',name:'PK 04',total:1,kw_b:206,q_b:366},
+    {id:'pk10',name:'PK 10',total:1,kw_b:206,q_b:280},
+    {id:'pk11',name:'PK 11',total:1,kw_b:206,q_b:250},
+    {id:'pk12',name:'PK 12',total:1,kw_b:243,q_b:374},
+    {id:'pk13',name:'PK 13',total:1,kw_b:243,q_b:394.5},
+    {id:'pk14',name:'PK 14',total:1,kw_b:206,q_b:366},
+    {id:'pk15',name:'PK 15',total:1,kw_b:132,q_b:205},
+    {id:'pk16',name:'PK 16',total:1,kw_b:132,q_b:242},
+  ],
+  km2_r12:[
+    {id:'r12b1',name:'R12 Transposição B1',total:1,kw_b:74,q_b:700},
+    {id:'r12b2',name:'R12 Transposição B2',total:1,kw_b:74,q_b:700},
+    {id:'r12b3',name:'R12 Transposição B3',total:1,kw_b:74,q_b:700},
+  ],
+  rdm1:[
+    {id:'prm01',name:'PRM 01',total:1,kw_b:208.8,q_b:500},
+    {id:'prm02',name:'PRM 02',total:1,kw_b:208.8,q_b:500},
+    {id:'prm03',name:'PRM 03',total:1,kw_b:208.8,q_b:500},
+    {id:'prm04',name:'PRM 04',total:1,kw_b:208.8,q_b:500},
+    {id:'prm05',name:'PRM 05',total:1,kw_b:85.8,q_b:135},
+    {id:'prm06',name:'PRM 06',total:1,kw_b:208.8,q_b:395},
+  ],
+  rdm2:[
+    {id:'prm07',name:'PRM 07',total:1,kw_b:96.9,q_b:233},
+    {id:'prm08',name:'PRM 08',total:1,kw_b:208.8,q_b:500},
+    {id:'prm09',name:'PRM 09',total:1,kw_b:208.8,q_b:500},
+    {id:'prm10',name:'PRM 10',total:1,kw_b:208.8,q_b:500},
+    {id:'prm11',name:'PRM 11',total:1,kw_b:208.8,q_b:500},
+    {id:'prm12',name:'PRM 12',total:1,kw_b:208.8,q_b:500},
+    {id:'prm13',name:'PRM 13',total:1,kw_b:208.8,q_b:500},
+  ]
+};
+
+var chartKW, chartFlow;
+var CONTRACTS={KM1:9500,KM2:8800,RDM:3800};
+var pvOn={};
+var bmOn={};
+var H_OP=21; // horas de operação/dia
+
+// === SIMULAÇÃO DE MEDIÇÃO REAL ===
+var FATOR_CALIBRACAO=1.0866;  // KM2/RDM — média 4 cenários
+var FATOR_KM1=0.9280;         // KM1 — média 2 dias: 22(0.9633)+21(0.8928) — erro máx 4%      // fator histórico vs Coelba
+
+PIVOTS.forEach(function(p){pvOn[p.n]=false;});
+function allSt(){return[].concat(STATIONS.km1_capt,STATIONS.km1_out,STATIONS.km2_capt,STATIONS.km2_out,STATIONS.km2_pocos,STATIONS.km2_r12,STATIONS.rdm1,STATIONS.rdm2);}
+allSt().forEach(function(s){bmOn[s.id]=0;});
+
+// ═══════════════════════════════════════════════════════
+// LOOKUP LÂMINA
+// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════
+// POPUP
+// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════
+// BUILD UI
+// ═══════════════════════════════════════════════════════
+function buildGrid(cid,pivots){
+  var el=document.getElementById(cid);
+  pivots.forEach(function(p){
+    var d=document.createElement('div');
+    d.className='pv';d.id='pvb'+p.n;
+    d.innerHTML='P'+p.n+'<span class="ps">'+Math.round(p.kw)+' kW</span>';
+    d.onclick=function(){
+      pvOn[p.n]=!pvOn[p.n];
+      d.classList.toggle('on',pvOn[p.n]);
+      try{registrarLog(p.n,p.kw,p.s,pvOn[p.n]);}catch(ex){}
+      try{
+        if(pvOn[p.n]){
+          var eA=calc();
+          var cT=p.s==='KM1'?eA.km1.total:p.s==='KM2'?eA.km2.total:eA.rdm.total;
+          var cL=CONTRACTS[p.s]||0;
+          var fatorC=p.s==='KM1'?FATOR_KM1:FATOR_CALIBRACAO;
+          var cN=cT+p.kw*fatorC;
+          if(cN>cL) mostrarAlertaPivo('P'+p.n+' ultrapassa '+p.s+' em '+Math.round(cN-cL)+' kW','danger');
+          else if(cN>cL*0.9) mostrarAlertaPivo('P'+p.n+' sobram '+Math.round(cL-cN)+' kW no '+p.s,'warn');
+        }
+      }catch(ex){}
+      update();
+    };
+    el.appendChild(d);
+  });
+}
+
+function buildPumps(cid,stations){
+  var el=document.getElementById(cid);
+  stations.forEach(function(s){
+    var d=document.createElement('div');d.className='sc';
+    d.innerHTML='<div class="sh"><span class="sn">'+s.name+'</span>'+
+      '<span class="si">'+s.total+' bomba'+(s.total>1?'s':'')+' · '+Math.round(s.kw_b)+' kW/un<br><b>'+Math.round(s.q_b)+' m³/h/un</b></span></div>'+
+      '<div class="bc"><label>Ligadas:</label>'+
+      '<input type="range" min="0" max="'+s.total+'" step="1" value="0" oninput="setBm(\''+s.id+'\',this.value)">'+
+      '<span class="bval" id="bv'+s.id+'">0 / 0 kW</span></div>'+
+      '<div class="bflow" id="bf'+s.id+'">0 m³/h</div>';
+    el.appendChild(d);
+  });
+}
+
+buildGrid('g-km1m1',PIVOTS.filter(function(p){return p.s==='KM1'&&p.m==='M01';}));
+buildGrid('g-km1m2',PIVOTS.filter(function(p){return p.s==='KM1'&&p.m==='M02';}));
+buildGrid('g-km2m2',PIVOTS.filter(function(p){return p.s==='KM2'&&p.m==='M02';}));
+buildGrid('g-km2m3',PIVOTS.filter(function(p){return p.s==='KM2'&&p.m==='M03';}));
+buildGrid('g-rdm1',PIVOTS.filter(function(p){return p.m==='RDM1';}));
+buildGrid('g-rdm2',PIVOTS.filter(function(p){return p.m==='RDM2';}));
+buildPumps('st-km1-capt',STATIONS.km1_capt);
+buildPumps('st-km1-out',STATIONS.km1_out);
+buildPumps('st-km2-capt',STATIONS.km2_capt);
+buildPumps('st-km2-out',STATIONS.km2_out);
+buildPumps('st-km2-pocos',STATIONS.km2_pocos);
+buildPumps('st-km2-r12',STATIONS.km2_r12);
+buildPumps('st-km2-pocos',STATIONS.km2_pocos);
+buildPumps('st-km2-r12',STATIONS.km2_r12);
+buildPumps('st-rdm1',STATIONS.rdm1);
+buildPumps('st-rdm2',STATIONS.rdm2);
+
+function showMod(t,btn,activeClass){
+  ['km1','km2','rdm'].forEach(function(x){
+    var p=document.getElementById('mod-'+x);
+    if(p) p.classList.toggle('active',x===t);
+  });
+  document.querySelectorAll('.mod-tab').forEach(function(el){
+    el.className='mod-tab';
+  });
+  if(btn) btn.className='mod-tab '+activeClass;
+}
+function showSec(t,btn){
+  ['km1','km2','rdm'].forEach(function(x){document.getElementById('sec-'+x).classList.toggle('active',x===t);});
+  document.querySelectorAll('.stab').forEach(function(el){el.classList.remove('active');});
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════
+// CALC
+// ═══════════════════════════════════════════════════════
+function pvKW(ss){
+  return PIVOTS.filter(function(p){return ss.indexOf(p.s)!==-1&&pvOn[p.n];}).reduce(function(a,p){return a+p.kw;},0);
+}
+function pvQ(ss){
+  return PIVOTS.filter(function(p){return ss.indexOf(p.s)!==-1&&pvOn[p.n];}).reduce(function(a,p){return a+p.q;},0);
+}
+
+function bmKW(ids){
+  return ids.reduce(function(a,id){var s=allSt().find(function(x){return x.id===id;});return a+(s?bmOn[id]*s.kw_b:0);},0);
+}
+function bmQ(ids){
+  return ids.reduce(function(a,id){var s=allSt().find(function(x){return x.id===id;});return a+(s&&s.role!=='capt'?bmOn[id]*s.q_b:0);},0);
+}
+function bmQ_capt_km2(){
+  return STATIONS.km2_capt.reduce(function(a,s){return a+bmOn[s.id]*s.q_b;},0);
+}
+function bmQ_out_km2(){
+  return STATIONS.km2_out.reduce(function(a,s){return a+bmOn[s.id]*s.q_b;},0);
+}
+function bmQ_capt(){
+  return STATIONS.km1_capt.reduce(function(a,s){return a+bmOn[s.id]*s.q_b;},0);
+}
+function bmQ_out(){
+  return STATIONS.km1_out.reduce(function(a,s){return a+bmOn[s.id]*s.q_b;},0);
+}
+
+// === LOG DE OPERAÇÃO ===
+function registrarLog(n, kw, contrato, ligado){
+  var agora=new Date();
+  var entry={
+    n:n, kw:kw, contrato:contrato,
+    acao:ligado?'LIGOU':'DESLIGOU',
+    ts:agora.getTime(),
+    hora:agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
+    data:agora.toLocaleDateString('pt-BR')
+  };
+  LOG_PIVOTS.unshift(entry);
+  // Manter só últimas 24h
+  var corte=Date.now()-86400000;
+  LOG_PIVOTS=LOG_PIVOTS.filter(function(l){return l.ts>corte;});
+  if(LOG_PIVOTS.length>MAX_LOG) LOG_PIVOTS=LOG_PIVOTS.slice(0,MAX_LOG);
+  renderLog();
+}
+
+function renderLog(){
+  var el=document.getElementById('log-list');
+  if(!el) return;
+  if(!LOG_PIVOTS.length){
+    el.innerHTML='<div style="color:#666;font-size:11px;text-align:center;padding:12px">Nenhuma operação registrada</div>';
+    return;
+  }
+  el.innerHTML=LOG_PIVOTS.map(function(l){
+    var cor=l.acao==='LIGOU'?'#3FB950':'#F85149';
+    var bg=l.acao==='LIGOU'?'rgba(63,185,80,.08)':'rgba(248,81,73,.08)';
+    var tag=l.contrato==='KM1'?'#58A6FF':l.contrato==='KM2'?'#A371F7':'#3FB950';
+    return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)">'+
+      '<div style="font-size:16px">'+(l.acao==='LIGOU'?'🟢':'🔴')+'</div>'+
+      '<div style="flex:1">'+
+        '<div style="font-size:11px;font-weight:700;color:#fff">P'+l.n+
+          ' <span style="font-size:9px;color:'+tag+';font-weight:700">'+l.contrato+'</span>'+
+          ' <span style="font-size:9px;color:'+cor+';font-weight:700">'+l.acao+'</span></div>'+
+        '<div style="font-size:9px;color:#666;margin-top:1px">'+l.hora+' · '+l.data+' · '+Math.round(l.kw)+' kW</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+// === ALERTA PREVENTIVO ===
+var alertaPivoTimer=null;
+function mostrarAlertaPivo(msg, tipo){
+  var el=document.getElementById('alerta-pivo');
+  if(!el) return;
+  var cor=tipo==='danger'?'#F85149':'#D29922';
+  var bg=tipo==='danger'?'rgba(248,81,73,.12)':'rgba(210,153,34,.12)';
+  var borda=tipo==='danger'?'rgba(248,81,73,.3)':'rgba(210,153,34,.3)';
+  el.style.display='flex';
+  el.style.background=bg;
+  el.style.borderColor=borda;
+  el.style.color=cor;
+  el.textContent=msg;
+  if(alertaPivoTimer) clearTimeout(alertaPivoTimer);
+  alertaPivoTimer=setTimeout(function(){
+    el.style.display='none';
+  }, 5000);
+}
+
+// === RESUMO DO MÊS ===
+function atualizarResumoMes(totalAtual){
+  if(totalAtual>MES_PICO){
+    MES_PICO=totalAtual;
+    MES_PICO_TS=new Date();
+  }
+  var el=document.getElementById('mes-pico');
+  var et=document.getElementById('mes-pico-ts');
+  var em=document.getElementById('mes-margem');
+  var limTotal=CONTRACTS.KM1+CONTRACTS.KM2+CONTRACTS.RDM;
+  if(el) el.textContent=Math.round(MES_PICO).toLocaleString('pt-BR')+' kW';
+  if(et) et.textContent=MES_PICO_TS?MES_PICO_TS.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · '+MES_PICO_TS.toLocaleDateString('pt-BR'):'--';
+  if(em){
+    var marg=limTotal-MES_PICO;
+    em.textContent=(marg>=0?'+':'')+Math.round(marg).toLocaleString('pt-BR')+' kW';
+    em.style.color=marg<0?'#F85149':marg<1000?'#D29922':'#3FB950';
+  }
+  var ep=document.getElementById('mes-reset');
+  // botão reset já existe no HTML
+}
+
+// === FUNÇÕES DE SIMULAÇÃO ===
+
+
+
+
+
+
+function calc(){
+  var km1ids=[].concat(STATIONS.km1_capt,STATIONS.km1_out).map(function(s){return s.id;});
+  var km2ids=[].concat(STATIONS.km2_capt,STATIONS.km2_out,STATIONS.km2_pocos,STATIONS.km2_r12).map(function(s){return s.id;});
+  var rdmids=[].concat(STATIONS.rdm1,STATIONS.rdm2).map(function(s){return s.id;});
+
+  var km1pv=pvKW(['KM1']),km1bm=bmKW(km1ids);
+  var km2pv=pvKW(['KM2']),km2bm=bmKW(km2ids);
+  var rdmpv=pvKW(['RDM1','RDM2']),rdmbm=bmKW(rdmids);
+
+  return{
+    km1:{pv:km1pv,bm:km1bm,total:km1pv+km1bm,lim:CONTRACTS.KM1,
+      pvq:pvQ(['KM1']),bmq:bmQ(km1ids),
+      cnt:PIVOTS.filter(function(p){return p.s==='KM1'&&pvOn[p.n];}).length},
+    km2:{pv:km2pv,bm:km2bm,total:km2pv+km2bm,lim:CONTRACTS.KM2,
+      pvq:pvQ(['KM2']),bmq:bmQ(km2ids),
+      cnt:PIVOTS.filter(function(p){return p.s==='KM2'&&pvOn[p.n];}).length},
+    rdm:{pv:rdmpv,bm:rdmbm,total:rdmpv+rdmbm,lim:CONTRACTS.RDM,
+      pvq:pvQ(['RDM1','RDM2']),bmq:bmQ(rdmids),
+      cnt:PIVOTS.filter(function(p){return(p.s==='RDM1'||p.s==='RDM2')&&pvOn[p.n];}).length}
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════════
+
+function initCharts(){
+  var labels=['M1','M2/M3','RDM'];
+  var base={responsive:true,maintainAspectRatio:false,animation:{duration:120},
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(11,15,20,.95)',borderColor:'rgba(255,255,255,.08)',
+      borderWidth:1,titleColor:'#fff',bodyColor:'#aaa',
+      callbacks:{label:function(c){return ' '+c.dataset.label+': '+fmt(c.raw)+' '+(c.dataset.u||'kW');}}}},
+    scales:{x:{stacked:true,grid:{display:false},border:{display:false},ticks:{font:{size:10,weight:'600'},color:'#4A5568'}},
+      y:{stacked:true,beginAtZero:true,grid:{color:'rgba(255,255,255,.04)'},border:{display:false},
+        ticks:{font:{size:10},color:'#4A5568',callback:function(v){return v>=1000?(v/1000).toFixed(0)+'k':v;}}}}};
+
+  chartKW=new Chart(document.getElementById('chart-kw').getContext('2d'),{
+    type:'bar',data:{labels:labels,datasets:[
+      {label:'Pivôs',data:[0,0,0],backgroundColor:['rgba(66,165,245,.7)','rgba(171,71,188,.7)','rgba(76,175,80,.7)'],stack:'a',borderRadius:3,u:'kW'},
+      {label:'Bombeamento',data:[0,0,0],backgroundColor:'rgba(255,176,32,.5)',stack:'a',borderRadius:3,u:'kW'},
+      {label:'Limite',data:[9500,8800,3800],type:'line',borderColor:'rgba(255,68,68,.8)',
+        borderDash:[5,4],borderWidth:2,pointRadius:5,pointBackgroundColor:'#e74c3c',
+        backgroundColor:'transparent',fill:false,stack:undefined,order:-1,u:'kW'},
+    ]},options:base});
+
+  // Chart vazão
+  var ctxFlow=document.getElementById('chart-flow');
+  if(ctxFlow){
+    chartFlow=new Chart(ctxFlow.getContext('2d'),{
+      type:'bar',data:{labels:labels,datasets:[
+        {label:'Pivôs',data:[0,0,0],backgroundColor:['rgba(66,165,245,.55)','rgba(171,71,188,.55)','rgba(76,175,80,.55)'],stack:'a',borderRadius:3,u:'m³/h'},
+        {label:'Bomb.',data:[0,0,0],backgroundColor:'rgba(255,176,32,.5)',stack:'a',borderRadius:3,u:'m³/h'},
+      ]},options:base});
+  }
+// ===
+// UPDATE
+// ===
+}
+
+function fmt(v){return Math.round(v).toLocaleString('pt-BR');}
+function sc(p){return p>100?'danger':p>90?'warn':'ok';}
+
+function _set(id,prop,val){var el=document.getElementById(id);if(el)el[prop]=val;}
+function _setstyle(id,prop,val){var el=document.getElementById(id);if(el)el.style[prop]=val;}
+function update(){
+  if(!document.getElementById('kv-km1')) return;
+  var e=calc();
+
+  // Charts
+  try{
+    if(typeof chartKW!=='undefined'&&chartKW){
+      chartKW.data.datasets[0].data=[
+        Math.round(e.km1.pv*FATOR_KM1),
+        Math.round(e.km2.pv*FATOR_CALIBRACAO),
+        Math.round(e.rdm.pv*FATOR_CALIBRACAO)
+      ];
+      chartKW.data.datasets[1].data=[
+        Math.round(e.km1.bm*FATOR_KM1),
+        Math.round(e.km2.bm*FATOR_CALIBRACAO),
+        Math.round(e.rdm.bm*FATOR_CALIBRACAO)
+      ];
+      chartKW.update('none');
+    }
+    if(typeof chartFlow!=='undefined'&&chartFlow){
+      chartFlow.data.datasets[0].data=[Math.round(e.km1.pvq),Math.round(e.km2.pvq),Math.round(e.rdm.pvq)];
+      chartFlow.data.datasets[1].data=[Math.round(e.km1.bmq),Math.round(e.km2.bmq),Math.round(e.rdm.bmq)];
+      chartFlow.update('none');
+    }
+  }catch(ex){}
+
+
+
+
+  // Gauges
+  ['km1','km2','rdm'].forEach(function(id){
+    var d=e[id];
+    var fc=id==='km1'?FATOR_KM1:FATOR_CALIBRACAO;
+    var totalCal=d.total*fc;
+    var pvCal=d.pv*fc;
+    var bmCal=d.bm*fc;
+    var pct=d.lim>0?totalCal/d.lim*100:0;
+    var s=sc(pct);
+    var fills={'ok':'bar-ok','warn':'bar-warn','danger':'bar-danger'};
+    var bar=document.getElementById('gf-'+id);
+    if(bar){bar.className='cc-bar '+fills[s];bar.style.width=Math.min(pct,100)+'%';}
+    var badgeEl=document.getElementById('gb-'+id);
+    if(badgeEl){badgeEl.textContent=Math.round(pct)+'%';badgeEl.className='cc-badge b-'+s;}
+    _set('gm-'+id+'-pv','textContent','Pivôs: '+fmt(pvCal)+' kW');
+    _set('gm-'+id+'-bm','textContent',(id==='rdm'?'Poços: ':'Bomb.: ')+fmt(bmCal)+' kW');
+    _set('gm-'+id+'-pct','textContent',Math.round(pct)+'%');
+    _set('gf-'+id+'-q','textContent',fmt(d.pvq)+' m³/h');
+    _set('gf-'+id+'-bq','textContent',fmt(d.bmq)+' m³/h');
+  });
+
+  // KPIs por contrato — independentes
+  var pvTot=Object.keys(pvOn).filter(function(k){return pvOn[k];}).length;
+  var totalPvQ=e.km1.pvq+e.km2.pvq+e.rdm.pvq;
+  var totalBmQ=e.km1.bmq+e.km2.bmq+e.rdm.bmq;
+  var totalKw=e.km1.total+e.km2.total+e.rdm.total;
+  var ee=totalPvQ>0?(totalKw/totalPvQ).toFixed(3):null;
+
+  // KM1
+  var km1Cal=e.km1.total*FATOR_KM1;
+  var pctKm1=Math.round(km1Cal/CONTRACTS.KM1*100);
+  _set('kv-km1','innerHTML',fmt(km1Cal)+' <span class="unit">kW</span>');
+  _setstyle('kv-km1','color',pctKm1>100?'#dc2626':pctKm1>90?'#d97706':'#185FA5');
+
+  // KM2
+  var km2Cal=e.km2.total*FATOR_CALIBRACAO;
+  var pctKm2=Math.round(km2Cal/CONTRACTS.KM2*100);
+  _set('kv-km2','innerHTML',fmt(km2Cal)+' <span class="unit">kW</span>');
+  _setstyle('kv-km2','color',pctKm2>100?'#dc2626':pctKm2>90?'#d97706':'#8b5cf6');
+
+  // RDM
+  var rdmCal=e.rdm.total*FATOR_CALIBRACAO;
+  var pctRdm=Math.round(rdmCal/CONTRACTS.RDM*100);
+  _set('kv-rdm','innerHTML',fmt(rdmCal)+' <span class="unit">kW</span>');
+  _setstyle('kv-rdm','color',pctRdm>100?'#dc2626':pctRdm>90?'#d97706':'#27ae60');
+
+  // Pivôs + água + energia + custo diário (base 21h)
+  var volDia=(totalPvQ+totalBmQ)*H_OP;
+  var kwhDia=totalKw*H_OP;
+
+  _set('kv-pvs','textContent',pvTot);
+  // Top cards
+  var pctKm1r=Math.round(km1Cal/CONTRACTS.KM1*100);
+  var pctKm2r=Math.round(km2Cal/CONTRACTS.KM2*100);
+  var pctRdmr=Math.round(rdmCal/CONTRACTS.RDM*100);
+  var margem=Math.max(0,(CONTRACTS.KM1-e.km1.total)+(CONTRACTS.KM2-e.km2.total)+(CONTRACTS.RDM-e.rdm.total));
+  var tKm1=document.getElementById('tc-km1');if(tKm1)tKm1.textContent=fmt(e.km1.total);
+  var tKm2=document.getElementById('tc-km2');if(tKm2)tKm2.textContent=fmt(e.km2.total);
+  var tMarg=document.getElementById('tc-marg');if(tMarg)tMarg.textContent=margem>=1000?(margem/1000).toFixed(1)+'k':fmt(margem);
+  var tP1=document.getElementById('tc-km1-pct');if(tP1){tP1.textContent=pctKm1r+'%';tP1.className='tc-sub '+(pctKm1r>100?'red':pctKm1r>90?'amber':'green');}
+  var tP2=document.getElementById('tc-km2-pct');if(tP2){tP2.textContent=pctKm2r+'%';tP2.className='tc-sub '+(pctKm2r>100?'red':pctKm2r>90?'amber':'green');}
+  var tPR=document.getElementById('tc-rdm-pct');if(tPR){tPR.textContent='RDM: '+pctRdmr+'%';tPR.className='tc-sub '+(pctRdmr>100?'red':pctRdmr>90?'amber':'green');}
+  // Pivo count
+  var pcEl=document.getElementById('pivo-count');if(pcEl)pcEl.textContent=pvTot+' ligado'+(pvTot!==1?'s':'');
+  // Atualizar status bar
+  var overIds=[];
+  if(km1Cal>CONTRACTS.KM1) overIds.push('KM1');
+  if(km2Cal>CONTRACTS.KM2) overIds.push('KM2');
+  if(rdmCal>CONTRACTS.RDM) overIds.push('RDM');
+  var warnIds=[];
+  if(km1Cal>CONTRACTS.KM1*0.9&&km1Cal<=CONTRACTS.KM1) warnIds.push('KM1');
+  if(km2Cal>CONTRACTS.KM2*0.9&&km2Cal<=CONTRACTS.KM2) warnIds.push('KM2');
+  if(rdmCal>CONTRACTS.RDM*0.9&&rdmCal<=CONTRACTS.RDM) warnIds.push('RDM');
+  var si=document.getElementById('status-indicator');
+  var sl=document.getElementById('status-label');
+  var ss=document.getElementById('status-sub');
+  if(overIds.length){
+    if(si) si.className='status-indicator status-danger';
+    if(sl) sl.textContent='MULTA — '+overIds.join(', ');
+    if(ss) ss.textContent='Ultrapassagem de demanda!';
+  } else if(warnIds.length){
+    if(si) si.className='status-indicator status-warn';
+    if(sl) sl.textContent='ATENÇÃO — '+warnIds.join(', ');
+    if(ss) ss.textContent='Acima de 90% do limite';
+  } else {
+    if(si) si.className='status-indicator status-ok';
+    if(sl) sl.textContent='NORMAL';
+    if(ss) ss.textContent='Dentro do limite seguro';
+  }
+  // wv-flow2
+  var wf2=document.getElementById('wv-flow2');
+  if(wf2) wf2.textContent=fmt(totalPvQ);
+
+  // Contagem por módulo nas tabs
+  var cntKm1=PIVOTS.filter(function(p){return p.s==='KM1'&&pvOn[p.n];}).length;
+  var cntKm2=PIVOTS.filter(function(p){return p.s==='KM2'&&pvOn[p.n];}).length;
+  var cntRdm=PIVOTS.filter(function(p){return(p.s==='RDM1'||p.s==='RDM2')&&pvOn[p.n];}).length;
+  _set('cnt-km1','textContent',cntKm1);
+  _set('cnt-km2','textContent',cntKm2);
+  _set('cnt-rdm','textContent',cntRdm);
+  _setstyle('cnt-km1','display',cntKm1>0?'inline':'none');
+  _setstyle('cnt-km2','display',cntKm2>0?'inline':'none');
+  _setstyle('cnt-rdm','display',cntRdm>0?'inline':'none');
+  // KPI detalhado por módulo
+  _set('kv-pvs-km1','textContent','M1: '+cntKm1);
+  _set('kv-pvs-km2','textContent','M2/M3: '+cntKm2);
+  _set('kv-pvs-rdm','textContent','RDM: '+cntRdm);
+  _set('wv-flow','textContent',fmt(totalPvQ));
+  _set('wv-vol','textContent',fmt(volDia));
+  _set('wv-kwh','textContent',fmt(kwhDia));
+
+
+
+  // Balanço 4/5
+  var capt=bmQ_capt(),out=bmQ_out(),saldo=capt-out;
+  _set('bal-capt','textContent',fmt(capt)+' m³/h');
+  _set('bal-out','textContent',fmt(out)+' m³/h');
+  var bs=document.getElementById('bal-saldo');
+  bs.textContent=(saldo>=0?'+':'')+fmt(saldo)+' m³/h';
+  bs.style.color=saldo>=0?'#16a34a':(saldo>-500?'#d97706':'#dc2626');
+
+  // Alert ultrapassagem
+  var over=[];
+  if(km1Cal>CONTRACTS.KM1)over.push('KM1 (+'+fmt(km1Cal-CONTRACTS.KM1)+' kW)');
+  if(km2Cal>CONTRACTS.KM2)over.push('KM2 (+'+fmt(km2Cal-CONTRACTS.KM2)+' kW)');
+  if(rdmCal>CONTRACTS.RDM)over.push('RDM (+'+fmt(rdmCal-CONTRACTS.RDM)+' kW)');
+  var ao=document.getElementById('alert-over');
+  if(over.length){ao.classList.add('show');_set('alert-over-text','innerHTML','<b>MULTA DE ULTRAPASSAGEM:</b> '+over.join(' · '));}
+  else ao.classList.remove('show');
+
+  // Balanço Elevatória G/K
+  var captGK=bmQ_capt_km2(),outGK=bmQ_out_km2(),saldoGK=captGK-outGK;
+  _set('bal-gk-capt','textContent',fmt(captGK)+' m³/h');
+  _set('bal-gk-out','textContent',fmt(outGK)+' m³/h');
+  var bsGK=document.getElementById('bal-gk-saldo');
+  bsGK.textContent=(saldoGK>=0?'+':'')+fmt(saldoGK)+' m³/h';
+  bsGK.style.color=saldoGK>=0?'#16a34a':(saldoGK>-500?'#d97706':'#dc2626');
+
+  // Alert gargalo hídrico
+  var km1PvQ=e.km1.pvq;
+  var gap45=out-km1PvQ;
+  var km2PvQ=e.km2.pvq;
+  var gapGK2=outGK-km2PvQ;
+  var ag=document.getElementById('alert-gap');
+  var gapMsgs=[];
+  if(km1PvQ>0&&out>0&&gap45<0)
+    gapMsgs.push('KM1: 4/5 entrega '+fmt(out)+' m³/h, pivôs demandam '+fmt(km1PvQ)+' m³/h (deficit '+fmt(-gap45)+' m³/h)');
+  if(km2PvQ>0&&outGK>0&&gapGK2<0)
+    gapMsgs.push('KM2: Elev. G/K entrega '+fmt(outGK)+' m³/h, pivôs demandam '+fmt(km2PvQ)+' m³/h (deficit '+fmt(-gapGK2)+' m³/h)');
+  if(gapMsgs.length){ag.classList.add('show');_set('alert-gap-text','innerHTML','<b>GARGALO HÍDRICO:</b> '+gapMsgs.join(' · '));}
+  else ag.classList.remove('show');
+
+  // Chips resumo
+  function chips(ss,cid){
+    var active=PIVOTS.filter(function(p){return ss.indexOf(p.s)!==-1&&pvOn[p.n];});
+    var el=document.getElementById(cid);
+    el.innerHTML=active.length?active.map(function(p){
+      return '<span class="chip" onclick="togChip('+p.n+')" title="P'+p.n+' — '+fmt(p.q)+' m³/h">P'+p.n+'</span>';
+    }).join(''):'<span style="font-size:11px;color:#aaa;font-style:italic">nenhum</span>';
+  }
+  chips(['KM1'],'chips-km1');
+  chips(['KM2'],'chips-km2');
+  chips(['RDM1','RDM2'],'chips-rdm');
+
+  // Salvar estado automaticamente
+  salvarEstado();
+
+  // Dashboard simulação
+
+
+
+  // Pump summary
+  var ap=allSt().filter(function(s){return bmOn[s.id]>0;});
+  document.getElementById('pump-summary').innerHTML=ap.length?ap.map(function(s){
+    return '<span style="background:#fff3cd;color:#92400e;border:1px solid #f5c842;border-radius:3px;padding:1px 5px;font-size:9px;margin:0 2px">'+s.name+' ('+bmOn[s.id]+'/'+s.total+')</span>';
+  }).join(''):'<i>nenhuma</i>';
+}
+
+function togChip(n){
+  pvOn[n]=false;
+  document.getElementById('pvb'+n).classList.remove('on');
+  update();
+}
+
+// ═══════════════════════════════════════════════════════
+// PUMP CONTROL
+// ═══════════════════════════════════════════════════════
+function setBm(id,v){
+  try{
+    bmOn[id]=parseInt(v);
+    var s=allSt().find(function(x){return x.id===id;});
+    if(!s) return;
+    var bv=document.getElementById('bv'+id);
+    var bf=document.getElementById('bf'+id);
+    if(bv) bv.textContent=v+' / '+fmt(parseInt(v)*s.kw_b)+' kW';
+    if(bf) bf.textContent=fmt(parseInt(v)*s.q_b)+' m³/h';
+    update();
+  }catch(ex){}
+}
+
+// ═══════════════════════════════════════════════════════
+// TOGGLE ALL
+// ═══════════════════════════════════════════════════════
+function toggleAll(val){
+  PIVOTS.forEach(function(p){pvOn[p.n]=val;var b=document.getElementById('pvb'+p.n);if(b)b.classList.toggle('on',val);});
+  allSt().forEach(function(s){
+    bmOn[s.id]=val?s.total:0;
+    var el=document.querySelector('input[oninput*="\''+s.id+'\'"]');
+    if(el){el.value=val?s.total:0;document.getElementById('bv'+s.id).textContent=(val?s.total:0)+' / '+fmt((val?s.total:0)*s.kw_b)+' kW';document.getElementById('bf'+s.id).textContent=fmt((val?s.total:0)*s.q_b)+' m³/h';}
+  });
+  update();
+}
+
+// ═══════════════════════════════════════════════════════
+// CENÁRIOS — localStorage
+// ═══════════════════════════════════════════════════════
+function getScenarios(){
+  try{
+    if(typeof localStorage==='undefined') return [];
+    var v=localStorage.getItem('aquaplan_scenarios');
+    return v?JSON.parse(v):[];
+  }catch(e){return[];}
+}
+function saveScenarios(arr){
+  try{
+    if(typeof localStorage==='undefined') return;
+    localStorage.setItem('aquaplan_scenarios',JSON.stringify(arr));
+  }catch(e){}
+}
+
+function saveScenario(){
+  var name=document.getElementById('sc-name').value.trim();
+  if(!name){document.getElementById('sc-name').focus();document.getElementById('sc-name').placeholder='⚠ Digite um nome antes de salvar';return;}
+  var e=calc();
+  var sc={
+    id:Date.now(),
+    name:name,
+    ts:new Date().toLocaleString('pt-BR'),
+    pvOn:Object.assign({},pvOn),
+    bmOn:Object.assign({},bmOn),
+    metrics:{
+      km1Kw:Math.round(e.km1.total),km2Kw:Math.round(e.km2.total),rdmKw:Math.round(e.rdm.total),
+      totalQ:Math.round(e.km1.pvq+e.km2.pvq+e.rdm.pvq),
+      pvCount:Object.keys(pvOn).filter(function(k){return pvOn[k];}).length
+    }
+  };
+  var arr=getScenarios();
+  arr.unshift(sc);
+  if(arr.length>20)arr=arr.slice(0,20);
+  saveScenarios(arr);
+  document.getElementById('sc-name').value='';
+  renderScenarios();
+}
+
+function loadScenario(id){
+  var arr=getScenarios();
+  var sc=arr.find(function(x){return x.id===id;});
+  if(!sc)return;
+  // Resetar
+  PIVOTS.forEach(function(p){pvOn[p.n]=false;document.getElementById('pvb'+p.n).classList.remove('on');});
+  allSt().forEach(function(s){bmOn[s.id]=0;});
+  // Aplicar
+  Object.keys(sc.pvOn).forEach(function(k){
+    pvOn[parseInt(k)]=sc.pvOn[k];
+    if(sc.pvOn[k])document.getElementById('pvb'+parseInt(k)).classList.add('on');
+  });
+  Object.keys(sc.bmOn).forEach(function(k){
+    bmOn[k]=sc.bmOn[k];
+    var v=sc.bmOn[k];
+    var st=allSt().find(function(x){return x.id===k;});
+    if(st){
+      var el=document.querySelector('input[oninput*="\''+k+'\'"]');
+      if(el){el.value=v;document.getElementById('bv'+k).textContent=v+' / '+fmt(v*st.kw_b)+' kW';document.getElementById('bf'+k).textContent=fmt(v*st.q_b)+' m³/h';}
+    }
+  });
+  update();
+}
+
+function deleteScenario(id){
+  var arr=getScenarios().filter(function(x){return x.id!==id;});
+  saveScenarios(arr);
+  renderScenarios();
+}
+
+function renderScenarios(){
+  var arr=getScenarios();
+  var el=document.getElementById('sc-list');
+  if(!arr.length){el.innerHTML='<div class="sc-empty">Nenhum cenário salvo. Configure os pivôs e salve.</div>';return;}
+  el.innerHTML=arr.map(function(sc){
+    return '<div class="sc-item" onclick="loadScenario('+sc.id+')">'+
+      '<div style="flex:1"><div class="sc-item-name">'+sc.name+'</div>'+
+      '<div class="sc-item-meta">'+sc.ts+' · '+sc.metrics.pvCount+' pivôs · KM1: '+fmt(sc.metrics.km1Kw)+' kW · KM2: '+fmt(sc.metrics.km2Kw)+' kW · RDM: '+fmt(sc.metrics.rdmKw)+' kW · '+fmt(sc.metrics.totalQ)+' m³/h</div></div>'+
+      '<button class="sc-item-del" onclick="event.stopPropagation();deleteScenario('+sc.id+')">✕</button>'+
+      '</div>';
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════════════
+function tick(){
+  try{
+    var n=new Date();
+    var clkEl=document.getElementById('clock');
+    if(clkEl) clkEl.textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
+    var ddEl=document.getElementById('date-disp');
+    if(ddEl) ddEl.textContent=String(n.getDate()).padStart(2,'0')+'/'+String(n.getMonth()+1).padStart(2,'0')+'/'+n.getFullYear();
+  }catch(ex){}
+}
+tick();setInterval(tick,1000);
+
+
+
+// ═══════════════════════════════════════════════════════
+// ESTADO PERSISTENTE — salva automaticamente no localStorage
+// ═══════════════════════════════════════════════════════
+function salvarEstado(){
+  try{
+    var estado={
+      pvOn:pvOn,
+      bmOn:bmOn,
+      ts:new Date().toISOString()
+    };
+    if(typeof localStorage!=='undefined') localStorage.setItem('demandacerta_estado',JSON.stringify(estado));
+  }catch(e){}
+}
+
+function carregarEstado(){
+  try{
+    if(typeof localStorage==='undefined') return;
+    var raw=localStorage.getItem('demandacerta_estado');
+    if(!raw) return;
+    var estado=JSON.parse(raw);
+    // Restaurar pivôs
+    if(estado.pvOn){
+      Object.keys(estado.pvOn).forEach(function(k){
+        var n=parseInt(k);
+        if(pvOn.hasOwnProperty(n)){
+          pvOn[n]=estado.pvOn[k];
+          var btn=document.getElementById('pvb'+n);
+          if(btn) btn.classList.toggle('on',pvOn[n]);
+        }
+      });
+    }
+    // Restaurar bombas
+    if(estado.bmOn){
+      Object.keys(estado.bmOn).forEach(function(k){
+        if(bmOn.hasOwnProperty(k)){
+          var v=parseInt(estado.bmOn[k])||0;
+          bmOn[k]=v;
+          var s=allSt().find(function(x){return x.id===k;});
+          if(s&&v>0){
+            var inputs=document.querySelectorAll('input[type=range]');
+            for(var i=0;i<inputs.length;i++){
+              var oi=inputs[i].getAttribute('oninput')||'';
+              if(oi.indexOf(k)!==-1){inputs[i].value=v;break;}
+            }
+            var bvEl=document.getElementById('bv'+k);
+            var bfEl=document.getElementById('bf'+k);
+            if(bvEl) bvEl.textContent=v+' / '+fmt(v*s.kw_b)+' kW';
+            if(bfEl) bfEl.textContent=fmt(v*s.q_b)+' m³/h';
+          }
+        }
+      });
+    }
+  }catch(e){}
+}
+
+function updatePivoList(){
+  var el=document.getElementById('pivo-list');
+  if(!el)return;
+  var ativos=PIVOTS.filter(function(p){return pvOn[p.n];});
+  if(!ativos.length){el.innerHTML='<div class="pv-empty">Nenhum pivô ligado</div>';return;}
+  el.innerHTML=ativos.map(function(p){
+    var cor=p.s==='KM1'?'#58A6FF':p.s==='KM2'?'#A371F7':'#3FB950';
+    return '<div class="pv-item" onclick="togglePivo('+p.n+')">'+
+      '<div class="pv-item-icon">🔄</div>'+
+      '<div class="pv-item-info">'+
+        '<div class="pv-item-name">Pivô '+p.n+'</div>'+
+        '<div class="pv-item-meta">'+p.a.toFixed(0)+' ha · '+Math.round(p.kw)+' kW</div>'+
+      '</div>'+
+      '<div class="pv-item-badge" style="color:'+cor+';border-color:'+cor+'20;background:'+cor+'12">Ligado</div>'+
+      '<div class="pv-item-kw">'+Math.round(p.kw)+' kW</div>'+
+    '</div>';
+  }).join('');
+}
+function togglePivo(n){
+  pvOn[n]=!pvOn[n];
+  var btn=document.getElementById('pvb'+n);
+  if(btn)btn.classList.toggle('on',pvOn[n]);
+  update();
+}
+// INIT
+initCharts();
+carregarEstado();
+renderScenarios();
+update();
+
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(r => console.log('SW ok:', r.scope))
+      .catch(e => console.log('SW falhou:', e));
+  });
+}
+</script>
+</body>
+</html>
